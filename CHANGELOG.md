@@ -2,6 +2,13 @@
 
 All notable changes to `windows-pc-optimizer` are documented in this file.
 
+## [1.2.0] - 2026-12-08
+
+### Added (Zero-Blind-Spot Scanning)
+- **Complete 5-location startup audit** in `audit-hardware-and-perf.ps1`: added `HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run` plus User & All-Users `Startup` folders alongside `HKCU\Run` and `HKLM\Run` so 32-bit leftovers (e.g., `TeamsMachineUninstaller*`) and startup shortcuts never slip through.
+- **Physical vs. Virtual GPU tagging** in `audit-hardware-and-perf.ps1`: explicitly labels `ROOT\DISPLAY\*` adapters as `Virtual` so ghost remote-desktop display drivers are immediately distinguished from physical `PCI\*` GPUs.
+- **Deeper storage & orphaned updater visibility** in `audit-storage-and-bloat.ps1`: raised default `-TopCount` from `12` to `25`, added `AppData\Local\CrashDumps` reporting, and added a dedicated **Section 5B** listing all `*-updater` installer cache folders in `AppData\Local`.
+
 ## [1.1.2] - 2026-12-08
 
 ### Documentation

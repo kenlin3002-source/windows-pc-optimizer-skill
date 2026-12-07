@@ -11,7 +11,7 @@ compatibility: >-
   or PowerShell 7+. All bundled scripts are strictly read-only.
 metadata:
   author: kenlin3002-source
-  version: "1.1.2"
+  version: "1.2.0"
 ---
 
 # Windows PC Optimizer (Root-Cause & Safety-First)

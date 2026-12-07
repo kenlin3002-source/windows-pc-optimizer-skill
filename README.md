@@ -75,7 +75,7 @@ windows-pc-optimizer-skill/
 ├── .gitignore
 └── skills/
     └── windows-pc-optimizer/
-        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.1.2)
+        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.2.0)
         ├── references/
         │   ├── safety-guardrails.md              # Restore Point, reg export/import, Never-Touch & ReparsePoint rules
         │   ├── root-cause-diagnosis.md           # SMART, thermal, Defender, RAM/Compression & Fast Startup matrix

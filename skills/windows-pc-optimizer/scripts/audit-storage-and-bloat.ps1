@@ -9,7 +9,7 @@
 #>
 [CmdletBinding()]
 param(
-    [int]$TopCount = 12
+    [int]$TopCount = 25
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -101,10 +101,26 @@ Get-TopSubFolders -LiteralPath $env:APPDATA -Limit $TopCount
 Write-Output "=== 5. TEMP, RECYCLE BIN & COMMON CACHE SUMMARY ==="
 Write-Output ("AppData\Local\Temp         : {0} GB" -f (Get-FolderSizeGB -LiteralPath "$env:LOCALAPPDATA\Temp"))
 Write-Output ("C:\Temp                    : {0} GB" -f (Get-FolderSizeGB -LiteralPath "C:\Temp"))
+Write-Output ("AppData\Local\CrashDumps   : {0} GB" -f (Get-FolderSizeGB -LiteralPath "$env:LOCALAPPDATA\CrashDumps"))
 Write-Output ("C:\`$Recycle.Bin (Tier 2!) : {0} GB" -f (Get-FolderSizeGB -LiteralPath 'C:\$Recycle.Bin'))
 Write-Output ("WindowsUpdate Download     : {0} GB" -f (Get-FolderSizeGB -LiteralPath 'C:\Windows\SoftwareDistribution\Download'))
 Write-Output ("Downloads                  : {0} GB" -f (Get-FolderSizeGB -LiteralPath "$env:USERPROFILE\Downloads"))
 Write-Output ("VS Code cpptools cache     : {0} GB" -f (Get-FolderSizeGB -LiteralPath "$env:LOCALAPPDATA\Microsoft\vscode-cpptools"))
+
+Write-Output "`n=== 5B. ORPHANED *-UPDATER INSTALLER CACHES IN APPDATA\LOCAL ==="
+$updaters = @(Get-ChildItem -LiteralPath $env:LOCALAPPDATA -Directory -Force |
+    Where-Object { $_.Name -match 'updater' } | ForEach-Object {
+        [PSCustomObject]@{
+            Folder    = $_.Name
+            Size_MB   = [math]::Round((Get-SafeFolderBytes -LiteralPath $_.FullName) / 1MB, 1)
+            LastWrite = $_.LastWriteTime.ToString('yyyy-MM-dd')
+        }
+    } | Sort-Object Size_MB -Descending)
+if ($updaters.Count -gt 0) {
+    $updaters | Format-Table -AutoSize
+} else {
+    Write-Output "(No *-updater cache folders found)"
+}
 
 Write-Output "`n=== 6. DOWNLOADS: LARGE FILES & INSTALLERS (> 15 MB OR .EXE/.MSI/.MSIX) ==="
 Get-ChildItem -LiteralPath "$env:USERPROFILE\Downloads" -File -Force |

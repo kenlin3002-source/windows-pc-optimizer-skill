@@ -60,8 +60,10 @@ $ram | Select-Object DeviceLocator, Manufacturer, PartNumber,
     @{N='GB';E={[math]::Round($_.Capacity / 1GB, 2)}},
     Speed, ConfiguredClockSpeed | Format-Table -AutoSize
 
-Write-Output "=== 4. GPU & DRIVER AGE ==="
-$gpu | Select-Object Name, DriverVersion,
+Write-Output "=== 4. GPU & DRIVER AGE (DISTINGUISHING PHYSICAL VS. VIRTUAL ADAPTERS) ==="
+$gpu | Select-Object Name,
+    @{N='Type';E={ if ($_.PNPDeviceID -like 'ROOT\*') { 'Virtual' } else { 'Physical' } }},
+    DriverVersion,
     @{N='DriverDate';E={ if ($_.DriverDate) { $_.DriverDate.ToString('yyyy-MM-dd') } else { 'Unknown' } }},
     @{N='AgeYears';E={ if ($_.DriverDate) { [math]::Round(((Get-Date) - $_.DriverDate).TotalDays / 365.25, 1) } else { $null } }},
     PNPDeviceID | Format-Table -AutoSize
@@ -139,18 +141,37 @@ Get-Process | Group-Object ProcessName | ForEach-Object {
     }
 } | Sort-Object RAM_MB -Descending | Select-Object -First 15 | Format-Table -AutoSize
 
-Write-Output "=== 11. STARTUP ENTRIES (HKCU & HKLM RUN) ==="
-Write-Output "-- HKCU Run --"
-$hkcuRun = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-if ($hkcuRun) {
-    $hkcuRun.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } |
-        Select-Object Name, Value | Format-Table -AutoSize -Wrap
+Write-Output "=== 11. STARTUP ENTRIES (ALL 5 LOCATIONS: HKCU/HKLM/WOW6432 RUN + STARTUP FOLDERS) ==="
+$runKeys = @(
+    @{ Label='HKCU Run';         Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' },
+    @{ Label='HKLM Run';         Path='HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' },
+    @{ Label='HKLM WOW6432 Run'; Path='HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run' }
+)
+foreach ($rk in $runKeys) {
+    Write-Output ("-- {0} --" -f $rk.Label)
+    $props = Get-ItemProperty $rk.Path
+    if ($props) {
+        $props.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } |
+            Select-Object Name, Value | Format-Table -AutoSize -Wrap
+    }
 }
-Write-Output "-- HKLM Run --"
-$hklmRun = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run'
-if ($hklmRun) {
-    $hklmRun.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } |
-        Select-Object Name, Value | Format-Table -AutoSize -Wrap
+Write-Output "-- Startup Folders (User & All Users) --"
+$startupFolders = @(
+    "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup",
+    "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp"
+)
+$startupLinks = @()
+foreach ($sf in $startupFolders) {
+    if (Test-Path -LiteralPath $sf) {
+        Get-ChildItem -LiteralPath $sf -Force | Where-Object { $_.Name -ne 'desktop.ini' } | ForEach-Object {
+            $startupLinks += [PSCustomObject]@{ Folder=$sf; Name=$_.Name }
+        }
+    }
+}
+if ($startupLinks.Count -gt 0) {
+    $startupLinks | Format-Table -AutoSize -Wrap
+} else {
+    Write-Output "(No startup folder shortcuts found)"
 }
 
 Write-Output "=== 12. RUNNING NON-SYSTEM32 SERVICES ==="
