@@ -4,7 +4,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-agentskills.io-green.svg)](https://agentskills.io)
 
-An open-standard **Agent Skill** (`SKILL.md`) that teaches AI coding assistants (Antigravity, Claude Code, Cursor, Codex, GitHub Copilot) how to **diagnose hardware bottlenecks first** and **safely optimize Windows 11 PCs from the root cause**—without breaking OS components or risking user data. *(Designed and tested for Windows 11 22H2–25H2; Windows 10 is untested.)*
+**A safety-hardened, root-cause-first Windows 11 optimization Agent Skill (`SKILL.md`)** built for Antigravity, Claude Code, Cursor, Codex, and GitHub Copilot. *(Designed and tested for Windows 11 22H2–25H2; Windows 10 is untested.)*
+
+Most "Windows debloat" prompts and scripts blindly strip apps or flip registry keys. **`windows-pc-optimizer`** is engineered around four concrete safety differentiators:
+
+- **Hardware & Security Triage First**: Checks SSD SMART reliability (explicitly reporting `Unknown` when unreadable rather than assuming healthy), CPU clock throttling, and Windows Defender status *before* attributing lag to software bloat.
+- **CI-Scanned Read-Only Bundled Scripts**: Every bundled PowerShell script is scanned on `windows-latest` via [GitHub Actions PowerShell AST checks](./.github/workflows/validate.yml) (blocking modifying cmdlets, dynamic `& $var` calls, file redirections, dangerous `.NET`/COM write methods, and network calls)—read-only by automated verification, not just promise.
+- **3-Tier Approval Gate & Hard Never-Touch Core**: Explicitly protects `Edge WebView2`, Windows `Memory Compression`, Defender, OEM Fn-key services, Microsoft Store/WinGet, and runtimes; requires individual confirmation for Recycle Bin and `Downloads` installers (Tier 2).
+- **Real-World Edge-Case Guardrails**: Blocks recursive deletion on live `ReparsePoint` cloud/phone mounts (`CrossDevice`, `OneDrive`), stores `reg export` backups and two-stage manifest logs **outside `%TEMP%`**, guards legacy MSI uninstalls with 60-second timeouts, and respects Windows 11 24H2/25H2 `UCPD` / `UserChoiceLatest`.
 
 ---
 
@@ -68,7 +75,7 @@ windows-pc-optimizer-skill/
 ├── .gitignore
 └── skills/
     └── windows-pc-optimizer/
-        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.1.1)
+        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.1.2)
         ├── references/
         │   ├── safety-guardrails.md              # Restore Point, reg export/import, Never-Touch & ReparsePoint rules
         │   ├── root-cause-diagnosis.md           # SMART, thermal, Defender, RAM/Compression & Fast Startup matrix
@@ -119,6 +126,12 @@ Safety boundaries and best practices in this skill are informed by:
 - [Raphire/Win11Debloat](https://github.com/Raphire/Win11Debloat) — safe UWP keep-list boundaries and reversible debloat philosophy.
 - [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil) — Restore Point discipline and conservative Laptop/Desktop service defaults.
 - [Agent Skills Open Standard (agentskills.io)](https://agentskills.io) — portable `SKILL.md` format and progressive disclosure design.
+
+---
+
+## Disclaimer
+
+All scripts bundled in this repository are strictly read-only. Any system modification, software removal, or registry change is proposed dynamically by your AI agent and executed only after your explicit approval. Always review generated commands carefully, create a Windows System Restore Point before applying system-level changes, and maintain backups of important data. Provided "as is" under the MIT License—use at your own discretion.
 
 ---
 

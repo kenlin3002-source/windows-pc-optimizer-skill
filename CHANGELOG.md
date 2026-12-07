@@ -2,6 +2,12 @@
 
 All notable changes to `windows-pc-optimizer` are documented in this file.
 
+## [1.1.2] - 2026-12-08
+
+### Documentation
+- Rewrote `README.md` opening section to lead directly with the four core safety and engineering differentiators (hardware/security triage first, CI-enforced AST read-only scripts, 3-tier approval gate & Never-Touch core, and real-world Windows 11 edge-case guardrails).
+- Added a clear **Disclaimer** section to `README.md` covering read-only scripts, user review responsibility, and System Restore Points.
+
 ## [1.1.1] - 2026-12-07
 
 ### Fixed & Hardened
