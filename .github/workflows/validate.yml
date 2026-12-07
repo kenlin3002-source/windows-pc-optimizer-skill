@@ -44,14 +44,22 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $forbidden = @(
+          $forbiddenCmds = @(
             'Remove-Item','Set-ItemProperty','Remove-ItemProperty','New-ItemProperty',
             'New-Item','Move-Item','Copy-Item','Rename-Item','Clear-Content','Set-Content','Add-Content','Out-File',
             'Remove-AppxPackage','Stop-Service','Set-Service','Start-Service','Restart-Service',
             'Stop-Process','Disable-ScheduledTask','Unregister-ScheduledTask','Clear-RecycleBin',
             'Start-Process','Invoke-Expression','iex','Invoke-WebRequest','iwr','Invoke-RestMethod','irm',
             'curl','wget','shutdown','reg','sc','del','erase','rmdir','rd','rm','msiexec','robocopy'
-          )
+          ) | ForEach-Object { $_.ToLowerInvariant() }
+
+          $forbiddenMethods = @(
+            'Delete','WriteAllText','WriteAllBytes','WriteAllLines','AppendAllText','AppendAllLines',
+            'Create','CreateDirectory','CreateText','Move','Copy','Replace','OpenWrite',
+            'SetValue','DeleteValue','DeleteSubKey','DeleteSubKeyTree','CreateSubKey',
+            'Kill','Start','InvokeVerb','DoIt','DownloadFile','DownloadString'
+          ) | ForEach-Object { $_.ToLowerInvariant() }
+
           $scripts = Get-ChildItem -Path "skills/windows-pc-optimizer/scripts" -Filter "*.ps1"
           if ($scripts.Count -eq 0) { throw "No scripts found!" }
 
@@ -61,12 +69,31 @@ jobs:
             if ($errs.Count -gt 0) {
               throw "PowerShell syntax error in $($s.Name): $($errs | Out-String)"
             }
-            $cmds = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true) |
-              ForEach-Object { $_.GetCommandName() } | Where-Object { $_ })
-            $hits = @($cmds | Where-Object { $forbidden -contains $_.ToLowerInvariant() -or ($forbidden -contains $_) })
-            if ($hits.Count -gt 0) {
-              throw "SECURITY POLICY VIOLATION in $($s.Name): forbidden command(s): $($hits -join ', ')"
+
+            # 1. Check CommandAst for forbidden commands AND dynamic invocations (& $cmd)
+            $cmdNodes = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true))
+            $dynamicNodes = @($cmdNodes | Where-Object { -not $_.GetCommandName() })
+            if ($dynamicNodes.Count -gt 0) {
+              throw "SECURITY POLICY VIOLATION in $($s.Name): dynamic command invocation detected: $($dynamicNodes[0].Extent.Text)"
             }
-            Write-Host "AST + Read-Only PASS: $($s.Name) ($($cmds.Count) command nodes checked)"
+            $cmdHits = @($cmdNodes | ForEach-Object { $_.GetCommandName() } | Where-Object { $forbiddenCmds -contains $_.ToLowerInvariant() })
+            if ($cmdHits.Count -gt 0) {
+              throw "SECURITY POLICY VIOLATION in $($s.Name): forbidden command(s): $($cmdHits -join ', ')"
+            }
+
+            # 2. Check FileRedirectionAst (blocks >, >>, 2>, *> to files)
+            $redirs = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FileRedirectionAst] }, $true))
+            if ($redirs.Count -gt 0) {
+              throw "SECURITY POLICY VIOLATION in $($s.Name): file redirection detected: $($redirs[0].Extent.Text)"
+            }
+
+            # 3. Check InvokeMemberExpressionAst for dangerous .NET / COM write, delete, exec, or download methods
+            $memberNodes = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.InvokeMemberExpressionAst] }, $true))
+            $memberHits = @($memberNodes | ForEach-Object { $_.Member.Value } | Where-Object { $_ -and ($forbiddenMethods -contains $_.ToLowerInvariant()) })
+            if ($memberHits.Count -gt 0) {
+              throw "SECURITY POLICY VIOLATION in $($s.Name): forbidden .NET/COM method(s): $($memberHits -join ', ')"
+            }
+
+            Write-Host "AST + Read-Only PASS: $($s.Name) ($($cmdNodes.Count) commands, $($memberNodes.Count) member calls, 0 redirections, 0 dynamic calls)"
           }
-          Write-Host "All scripts verified syntax-clean and 100% read-only."
+          Write-Host "All scripts passed syntax and read-only AST checks."

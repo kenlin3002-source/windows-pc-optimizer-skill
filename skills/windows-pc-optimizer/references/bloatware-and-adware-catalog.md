@@ -41,8 +41,8 @@ Aligned with **Win11Debloat** and **WinUtil** safety boundaries—always let the
 Forcibly ripping out Edge binaries frequently breaks Windows Update or gets silently reversed by cumulative updates. Instead, stop Edge from running in the background or nagging the user using official Microsoft Enterprise Policy keys (Administrator PowerShell):
 
 ```powershell
-# 0. Back up existing Edge policy key if present
-$bakDir = "$env:TEMP\windows-pc-optimizer-backups"
+# 0. Back up existing Edge policy key outside %TEMP% if present
+$bakDir = "$env:USERPROFILE\Documents\windows-pc-optimizer\backups"
 New-Item -ItemType Directory -Path $bakDir -Force | Out-Null
 if (Test-Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge") {
   reg export "HKLM\SOFTWARE\Policies\Microsoft\Edge" "$bakDir\hklm-edge-policy-backup.reg" /y

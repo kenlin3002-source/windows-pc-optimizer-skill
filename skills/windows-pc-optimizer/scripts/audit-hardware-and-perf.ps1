@@ -94,7 +94,7 @@ foreach ($d in $pDisks) {
 if ($smartRows.Count -gt 0) {
     $smartRows | Format-Table -AutoSize
 } else {
-    Write-Output "(SMART reliability counters unavailable under current privileges or RAID controller; run in elevated PowerShell if hardware health issues are suspected.)"
+    Write-Output "[DIAGNOSTIC NOTE] SMART Reliability Status: Unavailable / Unknown (NOT verified healthy - requires elevated PowerShell or non-RAID storage driver to read wear/temperature counters)."
 }
 
 Write-Output "`n=== 6. WINDOWS DEFENDER / SECURITY HEALTH ==="

@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to `windows-pc-optimizer` are documented in this file.
+
+## [1.1.1] - 2026-12-07
+
+### Fixed & Hardened
+- **Relocated registry backups & manifest logs out of `%TEMP%`** to `%USERPROFILE%\Documents\windows-pc-optimizer\` (`backups\` and `logs\`) so Tier 1 Temp cleanup can never delete its own rollback files or audit logs; switched to a two-stage planned-then-actual manifest log.
+- **Hardened GitHub Actions AST validation** (`.github/workflows/validate.yml`) to additionally block dynamic command invocations (`& $var`), file redirections (`FileRedirectionAst`), and dangerous `.NET`/COM write/delete/exec/download member calls (`InvokeMemberExpressionAst`).
+- **Narrowed Tier 1 scope**: moved `Downloads` installers (`.exe`/`.msi`/`.msix`) to Tier 2 and added explicit guidance to confirm target apps/browsers are closed before clearing caches.
+- **Clarified Quick Mode safety**: explicitly noted that all Core Safety Rules (`reg export`, Never-Touch list, and approval gate) still apply in Quick Mode.
+- **Honest OS & SMART reporting**: scoped compatibility cleanly to tested Windows 11 (22H2–25H2, noting Windows 10 is untested), labeled unreadable SMART counters explicitly as `Unavailable / Unknown (NOT verified healthy)`, added `Get-ComputerRestorePoint` verification to Phase 0, and added a single-machine disclaimer to README benchmarks.
+
+## [1.1.0] - 2026-12-07
+
+### Added & Improved
+- Moved Recycle Bin from Tier 1 to Tier 2 to protect users who stage temporary deletions there.
+- Added mandatory `reg export` / `reg import` backup and rollback discipline before registry edits.
+- Documented the Edge Enterprise Policy *"Managed by your organization"* side-effect with a 1-line rollback command.
+- Generalized `SKILL.md` principles (explicitly protecting Windows `Memory Compression`, adding Quick Mode, multi-language response rule, `<SKILL_DIR>` path resolution, and Fast Startup trade-offs) and expanded multi-vendor OEM catalogs in `references/`.
+- Added SSD SMART reliability (`Get-StorageReliabilityCounter`), CPU clock throttling, and Windows Defender (`Get-MpComputerStatus`) checks to `audit-hardware-and-perf.ps1`, plus a ReparsePoint-safe `.NET` walker in `audit-storage-and-bloat.ps1`.
+- Added `.github/workflows/validate.yml` CI workflow and README badges.
+
+## [1.0.0] - 2026-12-07
+
+### Initial Release
+- Created standard Agent Skills (`agentskills.io`) repository with 5-phase root-cause optimization workflow, 3 reference guides, and 3 strictly read-only PowerShell audit/verification scripts.

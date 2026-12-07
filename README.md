@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-agentskills.io-green.svg)](https://agentskills.io)
 
-An open-standard **Agent Skill** (`SKILL.md`) that teaches AI coding assistants (Antigravity, Claude Code, Cursor, Codex, GitHub Copilot) how to **diagnose hardware bottlenecks first** and **safely optimize Windows 11 (and Windows 10) PCs from the root cause**—without breaking OS components or risking user data.
+An open-standard **Agent Skill** (`SKILL.md`) that teaches AI coding assistants (Antigravity, Claude Code, Cursor, Codex, GitHub Copilot) how to **diagnose hardware bottlenecks first** and **safely optimize Windows 11 PCs from the root cause**—without breaking OS components or risking user data. *(Designed and tested for Windows 11 22H2–25H2; Windows 10 is untested.)*
 
 ---
 
@@ -14,17 +14,17 @@ Most "one-click Windows debloat" scripts blindly run static presets that either 
 
 **`windows-pc-optimizer`** supports both **Quick Mode** (for narrow requests like *"clear temp caches"* or *"stop Edge pop-ups"*) and **Full 5-Phase Audit Mode**:
 
-1. **Phase 0 — Safety Checkpoint**: Advises enabling System Protection and creating a System Restore Point (noting Windows' 24-hour cooldown), and establishes protected data boundaries.
-2. **Phase 1 — Hardware, SMART Health & Bottleneck Diagnosis**: Checks SSD SMART reliability/temperature, CPU clock throttling, and Windows Defender health *first* so a failing drive, overheating laptop, or malware infection is never misdiagnosed as bloatware—then identifies the true primary bottleneck (e.g., soldered `<= 8 GB` RAM swap pressure vs. full `C:` partition vs. outdated GPU driver).
+1. **Phase 0 — Safety Checkpoint**: Advises enabling System Protection, creating a System Restore Point (noting Windows' 24-hour cooldown), verifying creation with `Get-ComputerRestorePoint`, and establishing protected data boundaries.
+2. **Phase 1 — Hardware, SMART Health & Bottleneck Diagnosis**: Checks SSD SMART reliability/temperature (marking unavailable counters explicitly as `Unknown`), CPU clock throttling, and Windows Defender health *first* so a failing drive, overheating laptop, or malware infection is never misdiagnosed as bloatware—then identifies the true primary bottleneck (e.g., soldered `<= 8 GB` RAM swap pressure vs. full `C:` partition vs. outdated GPU driver).
 3. **Phase 2 — Deep Storage, Adware & Ghost Footprint Audit**: Uncovers root persistence layers that standard tools miss—AV nagware, OEM `.url` promo links, hidden OEM scheduled tasks, dual Store + Desktop installs, Electron `Service Worker\CacheStorage` bloat (4+ GB), orphaned web-installer caches, and broken Start Menu shortcuts.
-4. **Phase 3 — Mandatory 3-Tier Approval Gate**: Separates findings into **Tier 1 (Safe Rebuildable Caches/Temp)**, **Tier 2 (User-Confirmed: Recycle Bin, Unused Apps, Adware, Services, Policies)**, and **Tier 3 (Explicitly Protected Personal Data & System Core)** before touching anything.
-5. **Phase 4 & 5 — Safe Staged Execution & Quantitative Verification**: Runs `reg export` backups before any registry edit (with `reg import` rollback commands), logs actions to `%TEMP%\windows-pc-optimizer-log.txt`, hands off UAC tasks as transparent 60s-timeout-guarded Admin PowerShell blocks, verifies cross-drive moves via SHA-256, and confirms `0` broken shortcuts, exact GB freed, and Windows 11 24H2/25H2 `UserChoiceLatest` compliance.
+4. **Phase 3 — Mandatory 3-Tier Approval Gate**: Separates findings into **Tier 1 (Safe Rebuildable Caches/Temp)**, **Tier 2 (User-Confirmed: Recycle Bin, `Downloads` Installers, Unused Apps, Adware, Services, Policies)**, and **Tier 3 (Explicitly Protected Personal Data & System Core)** before touching anything.
+5. **Phase 4 & 5 — Safe Staged Execution & Quantitative Verification**: Runs `reg export` backups and writes two-stage manifest logs under `%USERPROFILE%\Documents\windows-pc-optimizer\` (outside `%TEMP%` so Temp cleanup never deletes backups or logs), hands off UAC tasks as transparent 60s-timeout-guarded Admin PowerShell blocks, verifies cross-drive moves via SHA-256, and confirms `0` broken shortcuts, exact GB freed, and Windows 11 24H2/25H2 `UserChoiceLatest` compliance.
 
 ---
 
 ## Security & Trust Model
 
-- **CI-Verified 100% Read-Only Scripts**: Every script in `skills/windows-pc-optimizer/scripts/` is automatically checked on every push by [GitHub Actions](./.github/workflows/validate.yml) using PowerShell's AST parser to guarantee **zero** file-deletion, registry-edit, service-modifying, or network-download commands exist in the repository.
+- **CI-Scanned Read-Only Scripts**: Every script in `skills/windows-pc-optimizer/scripts/` is automatically scanned on every push by [GitHub Actions](./.github/workflows/validate.yml) using PowerShell's AST parser for file modifications, registry writes, service/process control, file redirections (`>` / `>>`), dynamic invocations (`& $var`), dangerous `.NET`/COM write methods, and network calls.
 - **Never-Touch System Core**: Explicitly protects `Microsoft Edge WebView2`, Windows Defender, Windows `Memory Compression`, audio/chipset drivers, OEM Fn-key hotkey utilities, Microsoft Store / WinGet, Visual C++ / .NET runtimes, language packs, codecs, and `WinSxS`.
 - **Cloud & Media Protection**: Detects `ReparsePoint` mounts (`CrossDevice` / Phone Link, OneDrive, Dropbox) so sync clients are unlinked before cleanup, and inspects creative/recording app directories for exported user media before proposing removal.
 - **OS Security Compliance**: Uses official Microsoft Enterprise Policy keys (`HKLM:\SOFTWARE\Policies\Microsoft\Edge`—with clear notice of the harmless *"Managed by your organization"* label and 1-line rollback), `OpenAs_RunDLL`, and Settings URIs instead of bypassing Windows 11 UCPD protections.
@@ -51,6 +51,8 @@ Virtual Commit   : 8.15 GB used / 12.55 GB total
 | **Background `msedge` Processes** | 5 | **0** *(WebView2 intact)* |
 | **GPU Driver** | 2020-10-28 | **2026-11-24** *(driver-only, zero telemetry)* |
 
+*Note: Single-machine example; actual results vary by hardware, installed software, and workload.*
+
 ---
 
 ## Repository Structure
@@ -59,13 +61,14 @@ Follows the [Agent Skills open specification](https://agentskills.io) with progr
 
 ```text
 windows-pc-optimizer-skill/
-├── .github/workflows/validate.yml                # CI: SKILL.md schema + AST read-only security check
+├── .github/workflows/validate.yml                # CI: SKILL.md schema + hardened AST read-only check
+├── CHANGELOG.md                                  # Release history
 ├── README.md
 ├── LICENSE
 ├── .gitignore
 └── skills/
     └── windows-pc-optimizer/
-        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.1.0)
+        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.1.1)
         ├── references/
         │   ├── safety-guardrails.md              # Restore Point, reg export/import, Never-Touch & ReparsePoint rules
         │   ├── root-cause-diagnosis.md           # SMART, thermal, Defender, RAM/Compression & Fast Startup matrix

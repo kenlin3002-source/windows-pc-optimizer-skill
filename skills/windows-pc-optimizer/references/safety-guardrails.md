@@ -12,36 +12,39 @@ Before altering system services, scheduled tasks, or `HKLM` registry keys, advis
 ```powershell
 Enable-ComputerRestore -Drive "C:\"
 Checkpoint-Computer -Description "Before Windows PC Optimizer" -RestorePointType "MODIFY_SETTINGS"
+Get-ComputerRestorePoint | Select-Object -Last 1
 ```
 
 > **Two important Windows caveats**:
 > 1. Windows 11 often ships with **System Protection disabled by default**—`Enable-ComputerRestore -Drive "C:\"` is required before `Checkpoint-Computer` will succeed.
-> 2. Windows enforces a **24-hour cooldown** on `Checkpoint-Computer` (`SystemRestorePointCreationFrequency`). If a restore point was already created within the last 24 hours, Windows skips creating a second one and prints a warning; confirm the existing recent restore point via `Get-ComputerRestorePoint` before continuing.
+> 2. Windows enforces a **24-hour cooldown** on `Checkpoint-Computer` (`SystemRestorePointCreationFrequency`). Always run `Get-ComputerRestorePoint | Select-Object -Last 1` to verify a fresh restore point exists; if creation fails or is skipped, notify the user clearly before proceeding.
 
-### B. Registry Backups (`reg export` / `reg import`)
-Before modifying **any** registry key (`HKCU\...\Run`, `HKLM\...\Policies`, Explorer settings), always export a backup `.reg` file first and show the user the 1-line rollback command:
+### B. Registry Backups (`reg export` / `reg import` — Stored Outside `%TEMP%`)
+Before modifying **any** registry key (`HKCU\...\Run`, `HKLM\...\Policies`, Explorer settings), always export a backup `.reg` file into `%USERPROFILE%\Documents\windows-pc-optimizer\backups\` (**never** inside `%TEMP%`, which gets wiped during Tier 1 Temp cleanup!) and show the user the 1-line rollback command:
 
 ```powershell
-$bakDir = "$env:TEMP\windows-pc-optimizer-backups"
+$bakDir = "$env:USERPROFILE\Documents\windows-pc-optimizer\backups"
 New-Item -ItemType Directory -Path $bakDir -Force | Out-Null
-reg export "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" "$bakDir\hkcu-run-backup.reg" /y
+$stamp  = Get-Date -Format "yyyyMMdd-HHmmss"
+reg export "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" "$bakDir\hkcu-run-$stamp.reg" /y
 ```
 
 **Rollback command (give to the user after edits)**:
 ```powershell
-reg import "$env:TEMP\windows-pc-optimizer-backups\hkcu-run-backup.reg"
+reg import "$env:USERPROFILE\Documents\windows-pc-optimizer\backups\hkcu-run-<timestamp>.reg"
 ```
 
-### C. Compact Manifest Log (Instead of `-WhatIf` Flood)
+### C. Two-Stage Manifest Log (Instead of `-WhatIf` Flood)
 - **Never** run `-WhatIf` recursively across `Temp` or browser cache trees—outputting tens of thousands of file paths wastes tokens and obscures what matters.
-- Instead, present a **folder/target-level summary** during Phase 3 approval, and during Phase 4 write a concise audit manifest (`%TEMP%\windows-pc-optimizer-log.txt`) recording timestamp, each approved target cleaned or skipped, and before/after free space.
+- Instead, present a **folder/target-level summary** during Phase 3 approval, write the **planned manifest** to `%USERPROFILE%\Documents\windows-pc-optimizer\logs\optimizer-<timestamp>.log` **before** executing Phase 4, and append actual per-target results (completed, skipped, before/after free space) as each step finishes.
 
 ### D. Reversibility & Consent
 - Prefer setting non-essential services to `Manual` rather than deleting services.
 - Prefer official Group Policy keys (`HKLM:\SOFTWARE\Policies\...`) over deleting OS binaries.
 - Never strip the Windows Component Store (`C:\Windows\WinSxS`) or permanently break Windows Update.
 - Warn the user that PowerShell `Remove-Item` bypasses the Recycle Bin (permanent deletion).
-- Always treat the **Recycle Bin** as **Tier 2 (User-Confirmed)**—many users treat the Recycle Bin as temporary staging and will lose files if it is emptied automatically in Tier 1.
+- Always treat the **Recycle Bin** and **installers inside `Downloads`** (`.exe`/`.msi`/`.msix`) as **Tier 2 (User-Confirmed)**—users frequently treat the Recycle Bin as temporary staging or keep offline/licensed installers in `Downloads`.
+- Confirm target apps/browsers are closed before clearing their caches so active cache databases are not left partially locked.
 
 ---
 
