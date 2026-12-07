@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Strictly read-only Windows 11 hardware, RAM/compression, GPU, SSD/SMART,
     Defender, volume, and power-scheme telemetry collector (JSON output).
@@ -265,7 +265,7 @@ try {
     }
 } catch {}
 
-# 8. Active Power Scheme
+# 8. Active Power Scheme & Edge Background Policy (Read-Only)
 $powerScheme = ''
 try {
     $rawPower = (powercfg /getactivescheme 2>$null) -join ' '
@@ -275,6 +275,11 @@ try {
         $powerScheme = $rawPower.Trim()
     }
 } catch {}
+
+$edgePol = Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -ErrorAction SilentlyContinue
+$edgeStartupBlocked = ($edgePol -and $edgePol.StartupBoostEnabled -eq 0)
+$edgeBgBlocked = ($edgePol -and $edgePol.BackgroundModeEnabled -eq 0)
+$edgeAutoTasks = @(Get-ScheduledTask -TaskName '*EdgeAutoLaunch*' -ErrorAction SilentlyContinue | Where-Object { $_.State -ne 'Disabled' })
 
 $payload = [ordered]@{
     collectedAt = $now.ToString('o')
@@ -286,6 +291,13 @@ $payload = [ordered]@{
         buildNumber  = if ($os) { ([string]$os.BuildNumber).Trim() } else { '' }
         uptimeDays   = $uptimeDays
         powerScheme  = $powerScheme
+        isBalancedOrSaver = [bool]($powerScheme -match '(?i)balanced|power saver|平衡|省電')
+    }
+    edgePolicy = [ordered]@{
+        startupBoostBlocked   = [bool]$edgeStartupBlocked
+        backgroundModeBlocked = [bool]$edgeBgBlocked
+        autoLaunchTasksCount  = $edgeAutoTasks.Count
+        lockedDown            = [bool]($edgeStartupBlocked -and $edgeBgBlocked -and $edgeAutoTasks.Count -eq 0)
     }
     cpus = $cpuList
     memory = [ordered]@{

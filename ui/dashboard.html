@@ -383,12 +383,45 @@
       background: var(--bg-secondary);
     }
     .alert-critical { border-color: rgba(239, 68, 68, 0.45); background: var(--danger-soft); }
-    .alert-warning { border-color: rgba(245, 158, 11, 0.45); background: var(--warn-soft); }
-    .alert-info { border-color: rgba(59, 130, 246, 0.35); background: var(--info-soft); }
+    .alert-warning { border-color: rgba(245, 158, 11, 0.35); background: var(--bg-primary); }
+    .alert-info { border-color: var(--border-primary); background: var(--bg-primary); }
     .alert-ok { border-color: rgba(16, 185, 129, 0.4); background: var(--ok-soft); }
     .alert-body { flex: 1; min-width: 0; }
-    .alert-title { font-weight: 700; font-size: 12.5px; }
+    .alert-title { font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .alert-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Collapsible Diagnostic Notes */
+    details.notes-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    details.notes-details > summary::-webkit-details-marker { display: none; }
+    .notes-chevron { font-size: 11px; color: var(--text-tertiary); transition: transform 0.15s; }
+    details.notes-details[open] .notes-chevron { transform: rotate(90deg); }
+    .notes-body { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Selection Cart & Protected Guardrail */
+    .cart-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      background: var(--accent-soft);
+    }
+    .row-protected { opacity: 0.78; }
+    .chk-cell { width: 28px; text-align: center; }
+    .chk-cell input { accent-color: var(--accent); cursor: pointer; }
+    .chk-protected { opacity: 0.55; cursor: not-allowed !important; }
 
     /* Tables */
     .table-wrap {
@@ -817,6 +850,21 @@
         f_gpu_driver_old_d: (d) => `${d.name} 驅動日期為 ${d.driverDate}（約 ${d.ageYears} 年前）；若有畫面卡頓或硬體加速異常可考慮更新官方純淨驅動。`,
         f_high_uptime_t: '系統已連續運行超過 7 天',
         f_high_uptime_d: (d) => `目前連續運行 ${d.uptimeDays} 天；因快速啟動「關機」會保留核心狀態，建議執行一次真正的 Windows「重新啟動」。`,
+        f_power_balanced_t: '電源方案目前為「平衡／省電」',
+        f_power_balanced_d: (d) => `目前方案：${d.powerScheme}。插電使用若覺得偶發微卡，可在「設定 → 系統 → 電源與電池」切換為「最佳效能」。`,
+        f_edge_background_active_t: 'Edge 背景常駐／開機預載尚未透過 Policy 鎖定',
+        f_edge_background_active_d: (d) => `偵測到 ${d.autoLaunchTasksCount || 0} 個啟用中的 EdgeAutoLaunch 排程且尚未套用官方停用背景 Policy（可於不破壞 WebView2 下安全停用）。`,
+        notesCardTitle: '診斷備忘與系統調校建議',
+        notesCardHint: '點擊展開硬體現況與非刪檔調校建議',
+        protectedBadge: '🛡️ 系統核心保護',
+        dualInstallBadge: '⚠️ 雙重安裝（Store + Win32）',
+        dualInstallBanner: (n) => `偵測到 ${n} 套軟體同時存在 Store AppX 與 Win32 桌面版，建議於交接優化時確認是否保留其一。`,
+        cartBarText: (n) => `已選取 ${n} 項加入交接清單`,
+        cartGoHandoff: '前往 AI 診斷交接 →',
+        cartClear: '清空選取',
+        cartBadge: '手動勾選',
+        tuningBadge: '系統調校',
+        guardBlockedTitle: (name) => `已攔截「${name}」：屬於 Never-Touch 系統核心！`,
       },
       'en': {
         appTitle: 'PC Health Dashboard',
@@ -998,6 +1046,21 @@
         f_gpu_driver_old_d: (d) => `${d.name} driver is dated ${d.driverDate} (~${d.ageYears} yrs ago). Consider a clean official update if experiencing UI stutter or acceleration bugs.`,
         f_high_uptime_t: 'System Uptime Exceeds 7 Days',
         f_high_uptime_d: (d) => `Running for ${d.uptimeDays} days. Because Fast Startup Shutdown preserves kernel state, a genuine Windows Restart is recommended.`,
+        f_power_balanced_t: 'Power Scheme is Currently Balanced / Saver',
+        f_power_balanced_d: (d) => `Active scheme: ${d.powerScheme}. On Modern Standby laptops, switching plugged-in Power Mode to "Best performance" avoids conservative CPU boost.`,
+        f_edge_background_active_t: 'Edge Background / Startup Boost Not Locked Down',
+        f_edge_background_active_d: (d) => `Found ${d.autoLaunchTasksCount || 0} active EdgeAutoLaunch task(s) and no Enterprise Policy blocking BackgroundMode/StartupBoost (can be locked cleanly without touching WebView2).`,
+        notesCardTitle: 'Diagnostic Notes & Tuning Hints',
+        notesCardHint: 'Expand to view hardware notes & non-file tuning suggestions',
+        protectedBadge: '🛡️ System Core Protected',
+        dualInstallBadge: '⚠️ Dual Install (Store + Win32)',
+        dualInstallBanner: (n) => `Detected ${n} app(s) installed as both Store AppX and Win32 Desktop builds. Review to keep only one if desired.`,
+        cartBarText: (n) => `${n} item(s) selected for AI Handoff`,
+        cartGoHandoff: 'Go to AI Handoff →',
+        cartClear: 'Clear Selection',
+        cartBadge: 'Picked',
+        tuningBadge: 'Tuning',
+        guardBlockedTitle: (name) => `Blocked "${name}": Never-Touch System Core!`,
       },
     };
 
@@ -1021,6 +1084,8 @@
       handoffMode: 'quick',
       handoffSelected: {},
       handoffCustomText: null,
+      cart: {},
+      guardWarning: null,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1177,10 +1242,92 @@
     }
 
     // =========================================================================
+    // Layer 1 Never-Touch Guardrail (Aligned with safety-guardrails.md)
+    // =========================================================================
+    function checkNeverTouch(name, publisher = '', extra = '') {
+      const hay = `${name || ''} ${publisher || ''} ${extra || ''}`.toLowerCase();
+      const isEn = state.lang === 'en';
+      const rules = [
+        {
+          re: /webview2/i,
+          zh: 'Windows 11 系統介面、Office 與眾多桌面軟體依賴 Microsoft Edge WebView2 Runtime，移除會導致多數應用程式無法開啟。',
+          en: 'Required by Windows 11 UI surfaces, Microsoft Office, and modern desktop apps. Removing it breaks apps across the OS.',
+        },
+        {
+          re: /\b(windefend|mdcoresvc|securityhealth|sechealthui|windows defender|windows security)\b/i,
+          zh: 'Windows Defender / Security 為核心防毒防護，停用或移除會造成嚴重安全風險且幾乎無法提升效能。',
+          en: 'Essential OS malware protection; disabling it yields negligible speed gain at severe security risk.',
+        },
+        {
+          re: /\b(qasvc|quick access|hotkey|fn[- ]?key|system control interface|quickset)\b/i,
+          zh: '筆電 OEM 熱鍵／Fn 功能服務（如 Acer QASvc）負責螢幕亮度、音量與快捷鍵顯示，移除會導致 Fn 熱鍵失靈。',
+          en: 'OEM Hotkey / Fn-Key utility controlling brightness, volume, and Fn overlays. Removing breaks laptop Fn keys.',
+        },
+        {
+          re: /(realtek|dts|dolby|intel\(r\) graphics|intel\(r\) chipset|serial io|thunderbolt|amd chipset|nvidia display|audio driver)/i,
+          zh: '音效、晶片組或顯示卡核心驅動元件，移除可能導致無聲音、USB-C/Thunderbolt 異常或系統不穩。',
+          en: 'Audio or hardware chipset/display driver; removing causes loss of speakers, mic, USB-C/Thunderbolt, or stability.',
+        },
+        {
+          re: /(windowsstore|storepurchaseapp|desktopappinstaller|microsoft\.store)/i,
+          zh: 'Microsoft Store 與 WinGet（App Installer）負責系統內建應用與編解碼器更新，屬於保留核心。',
+          en: 'Microsoft Store & WinGet are required for modern app updates, codecs, and dependency management.',
+        },
+        {
+          re: /(visual c\+\+|\.net runtime|windows desktop runtime|winappruntime|languageexperiencepack|\b(av1|heif|vp9|webp|mpeg2)\b.*extension)/i,
+          zh: '系統執行階段或影音編解碼擴充套件，為眾多桌面軟體與相片/影片播放共用依賴。',
+          en: 'Shared system runtime or media codec extension required by desktop apps and media playback.',
+        },
+        {
+          re: /\b(windowscalculator|windowsnotepad|screensketch|windows\.photos|microsoft\.paint|windowsterminal|windowscamera|windowsalarms|zunemusic)\b/i,
+          zh: '系統日常核心工具（小算盤、記事本、剪取工具、相片、Terminal、媒體播放器等），預設受保護以免誤刪。',
+          en: 'Core daily Windows utility protected by default to prevent accidental removal.',
+        },
+      ];
+      for (const r of rules) {
+        if (r.re.test(hay)) {
+          return { blocked: true, reason: isEn ? r.en : r.zh };
+        }
+      }
+      return { blocked: false, reason: '' };
+    }
+
+    function getCartList() {
+      return Object.values(state.cart || {});
+    }
+
+    function renderCartBar() {
+      if (!hasAiBridge()) return '';
+      const list = getCartList();
+      if (!list.length) return '';
+      return `
+        <div class="cart-bar">
+          <div><strong>🛒 ${esc(t('cartBarText')(list.length))}</strong></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" class="btn btn-sm" data-action="cart-clear">${esc(t('cartClear'))}</button>
+            <button type="button" class="btn btn-sm btn-primary" data-action="go-handoff">${esc(t('cartGoHandoff'))}</button>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
     // Handoff Candidate Items & Bilingual Prompt Builder
     // =========================================================================
     function buildHandoffItems() {
       const items = [];
+
+      // 0. User-picked items from Tab 3 / Tab 4 Selection Cart
+      for (const cItem of getCartList()) {
+        items.push({
+          key: cItem.key,
+          severity: cItem.severity || 'info',
+          tab: cItem.tab,
+          isCart: true,
+          title: cItem.title,
+          desc: cItem.desc || '',
+        });
+      }
+
       const hw = state.hardware;
       if (hw?.findings?.length) {
         for (const f of hw.findings) {
@@ -1191,6 +1338,7 @@
             key: `hw:${f.id}:${f.data?.name || f.data?.drive || ''}`,
             severity: f.severity,
             tab: 'hardware',
+            isTuning: f.category === 'tuning' || f.id === 'high_uptime' || f.id === 'low_ram' || f.id === 'pagefile_pressure' || f.id === 'gpu_driver_old',
             title,
             desc,
           });
@@ -1204,6 +1352,7 @@
           key: 'proc:top_mem',
           severity: (pr.snapshot?.ramUsedPct || 0) >= 85 ? 'warning' : 'info',
           tab: 'processes',
+          isTuning: true,
           title: state.lang === 'en' ? `High Memory Processes (RAM ${pr.snapshot?.ramUsedPct}%)` : `高記憶體消耗程序（目前 RAM ${pr.snapshot?.ramUsedPct}%）`,
           desc: `Top 3: ${top3}`,
         });
@@ -1251,6 +1400,18 @@
       const sw = state.software;
       if (sw) {
         const cnt = sw.counts || {};
+        if ((sw.dualInstalls || []).length > 0) {
+          items.push({
+            key: 'sw:dual_installs',
+            severity: 'warning',
+            tab: 'software',
+            isTuning: true,
+            title: state.lang === 'en'
+              ? `Dual Installations Detected (${sw.dualInstalls.length} Store + Win32 pairs)`
+              : `偵測到 Store + Win32 雙重安裝（${sw.dualInstalls.length} 組）`,
+            desc: sw.dualInstalls.map((d) => `${d.win32Name} + ${d.storeName}`).join(' · '),
+          });
+        }
         if ((cnt.brokenLinks || 0) + (cnt.urlLinks || 0) > 0) {
           items.push({
             key: 'sw:shortcuts',
@@ -1262,11 +1423,27 @@
             desc: (sw.shortcuts || []).slice(0, 4).map((s) => s.name).join(', '),
           });
         }
-        if ((cnt.startupEntries || 0) >= 6 || (cnt.scheduledTasks || 0) >= 8) {
+        if ((cnt.services || 0) > 0) {
+          const runningNonSys = (sw.services || []).filter((s) => s.state === 'Running').slice(0, 5);
+          if (runningNonSys.length > 0) {
+            items.push({
+              key: 'sw:services_manual',
+              severity: 'info',
+              tab: 'software',
+              isTuning: true,
+              title: state.lang === 'en'
+                ? `Review Running Non-System Services (${cnt.services} total -> set unused to Manual)`
+                : `檢視非系統背景服務（共 ${cnt.services} 項，非必要可改為 Manual 手動啟動）`,
+              desc: runningNonSys.map((s) => s.displayName || s.name).join(', '),
+            });
+          }
+        }
+        if ((cnt.startupEntries || 0) >= 5 || (cnt.scheduledTasks || 0) >= 6) {
           items.push({
             key: 'sw:startup_tasks',
             severity: 'info',
             tab: 'software',
+            isTuning: true,
             title: state.lang === 'en'
               ? `Startup Entries (${cnt.startupEntries}) & Non-MS Scheduled Tasks (${cnt.scheduledTasks})`
               : `開機啟動項（${cnt.startupEntries} 項）與非微軟排程工作（${cnt.scheduledTasks} 項）`,
@@ -1275,7 +1452,7 @@
         }
       }
 
-      // Default select warnings/critical or all on first see
+      // Default select cart items and warnings/critical; also select tuning hints so non-file fixes aren't overlooked
       for (const it of items) {
         if (state.handoffSelected[it.key] === undefined) {
           state.handoffSelected[it.key] = true;
@@ -1296,25 +1473,27 @@
 
       const lines = [];
       if (isEn) {
-        lines.push(`Please use the windows-pc-optimizer skill (${state.handoffMode === 'full' ? 'Full Audit Mode' : 'Quick Mode'}) to review these read-only diagnostics from PC Dashboard and propose a safe, 3-tier approval plan (with backups, Never-Touch guardrails, and ReparsePoint safety):`);
+        lines.push(`Please use the windows-pc-optimizer skill (${state.handoffMode === 'full' ? 'Full Audit Mode' : 'Quick Mode'}) to review these read-only diagnostics and user-selected items from PC Dashboard.`);
+        lines.push('MANDATORY SAFETY RULE: Even for items pre-selected in the dashboard, you MUST still enforce Phase 3 (3-tier user approval gate), System Restore Point / `reg export` backups outside `%TEMP%`, and Never-Touch / ReparsePoint guardrails before executing any change.');
         lines.push('');
         lines.push('### System Snapshot (Read-Only)');
         if (hw) {
-          lines.push(`- Device / OS: ${sys.manufacturer || ''} ${sys.model || ''} | ${sys.osCaption || ''} (Build ${sys.buildNumber || ''}, Uptime ${sys.uptimeDays ?? 'N/A'}d)`);
+          lines.push(`- Device / OS: ${sys.manufacturer || ''} ${sys.model || ''} | ${sys.osCaption || ''} (Build ${sys.buildNumber || ''}, Uptime ${sys.uptimeDays ?? 'N/A'}d, Power: ${sys.powerScheme || 'N/A'})`);
           if (cpus[0]) lines.push(`- CPU: ${cpus[0].name} (${cpus[0].currentClockMHz}/${cpus[0].maxClockMHz} MHz, Load ${cpus[0].loadPct ?? 'N/A'}%)`);
-          lines.push(`- RAM: ${mem.usedGB}/${mem.totalGB} GB (${mem.usedPct}%), Arch: ${mem.solderedStatus}, Memory Compression: ${mem.memoryCompressionMB} MB, Virtual Commit: ${mem.virtualUsedGB}/${mem.virtualTotalGB} GB`);
+          lines.push(`- RAM: ${mem.usedGB}/${mem.totalGB} GB (${mem.usedPct}%), Arch: ${mem.solderedStatus}, Memory Compression: ${mem.memoryCompressionMB} MB (do NOT disable), Virtual Commit: ${mem.virtualUsedGB}/${mem.virtualTotalGB} GB`);
           lines.push(`- Drives: ${vols.map((v) => `${v.deviceId} ${v.freeGB}/${v.sizeGB} GB free (${v.freePct}%)`).join(', ') || 'N/A'}`);
           lines.push(`- Disks / SMART: ${disks.map((d) => `${d.friendlyName} [${d.busType}, SMART=${d.smartStatus}]`).join(', ') || 'N/A'}`);
           lines.push(`- Windows Defender: ${def.available ? `RT=${def.realTimeProtectionEnabled ? 'ON' : 'OFF'}, SigAge=${def.signatureAgeDays}d` : 'Unknown'}`);
         }
       } else {
-        lines.push(`請搭配 windows-pc-optimizer skill（${state.handoffMode === 'full' ? 'Full Audit Mode 完整五階段檢查' : 'Quick Mode 針對勾選項目'}），依據以下「電腦儀表板」唯讀診斷結果，提供安全的根因分析與三層核准優化建議（務必遵守不主動刪除、登錄檔先備份、Never-Touch 系統核心與 ReparsePoint 防護規則）：`);
+        lines.push(`請搭配 windows-pc-optimizer skill（${state.handoffMode === 'full' ? 'Full Audit Mode 完整五階段檢查' : 'Quick Mode 針對以下勾選項目'}），依據以下「電腦儀表板」唯讀診斷與使用者挑選項目的報告，提供完整的根因分析與系統調校／清理方案。`);
+        lines.push('【強制安全守則】即使使用者已在儀表板預先勾選項目，送出後仍須嚴格執行 Phase 3（三層核准閘門）、系統還原點與 `%TEMP%` 以外的 `reg export` 備份、以及 Never-Touch／ReparsePoint 防呆審查，不可跳過確認直接刪除或修改系統。');
         lines.push('');
         lines.push('### 本機硬體與健康摘要（唯讀）');
         if (hw) {
-          lines.push(`- 裝置／系統：${sys.manufacturer || ''} ${sys.model || ''}｜${sys.osCaption || ''}（Build ${sys.buildNumber || ''}，連續開機 ${sys.uptimeDays ?? 'N/A'} 天）`);
+          lines.push(`- 裝置／系統：${sys.manufacturer || ''} ${sys.model || ''}｜${sys.osCaption || ''}（Build ${sys.buildNumber || ''}，連續開機 ${sys.uptimeDays ?? 'N/A'} 天，電源方案：${sys.powerScheme || 'N/A'}）`);
           if (cpus[0]) lines.push(`- CPU：${cpus[0].name}（${cpus[0].currentClockMHz}/${cpus[0].maxClockMHz} MHz，負載 ${cpus[0].loadPct ?? 'N/A'}%）`);
-          lines.push(`- RAM：已用 ${mem.usedGB}/${mem.totalGB} GB（${mem.usedPct}%）｜架構：${mem.solderedStatus}｜Memory Compression：${mem.memoryCompressionMB} MB｜虛擬提交：${mem.virtualUsedGB}/${mem.virtualTotalGB} GB`);
+          lines.push(`- RAM：已用 ${mem.usedGB}/${mem.totalGB} GB（${mem.usedPct}%）｜架構：${mem.solderedStatus}｜Memory Compression：${mem.memoryCompressionMB} MB（切勿停用）｜虛擬提交：${mem.virtualUsedGB}/${mem.virtualTotalGB} GB`);
           lines.push(`- 磁碟空間：${vols.map((v) => `${v.deviceId} 可用 ${v.freeGB}/${v.sizeGB} GB (${v.freePct}%)`).join('、') || 'N/A'}`);
           lines.push(`- 實體硬碟／SMART：${disks.map((d) => `${d.friendlyName} [${d.busType}, SMART=${d.smartStatus}]`).join('、') || 'N/A'}`);
           lines.push(`- Windows Defender：${def.available ? `即時防護=${def.realTimeProtectionEnabled ? '開啟' : '關閉'}，病毒碼 ${def.signatureAgeDays} 天` : 'Unknown'}`);
@@ -1323,10 +1502,20 @@
 
       const items = buildHandoffItems();
       const chosen = selectedOnly ? items.filter((it) => state.handoffSelected[it.key]) : items;
-      if (chosen.length > 0) {
+      const cartChosen = chosen.filter((it) => it.isCart);
+      const diagChosen = chosen.filter((it) => !it.isCart);
+
+      if (cartChosen.length > 0) {
         lines.push('');
-        lines.push(isEn ? '### Flagged Findings to Review' : '### 勾選的重點診斷項目');
-        for (const it of chosen) {
+        lines.push(isEn ? '### User-Selected Items from Dashboard (Review & Confirm Tier Before Acting)' : '### 使用者在儀表板勾選的目標項目（請先審查安全性與分層再提案執行）');
+        for (const it of cartChosen) {
+          lines.push(`- [PICKED] ${it.title}${it.desc ? ` — ${it.desc}` : ''}`);
+        }
+      }
+      if (diagChosen.length > 0) {
+        lines.push('');
+        lines.push(isEn ? '### Flagged Diagnostics & System Tuning Opportunities' : '### 系統診斷與非刪檔調校建議');
+        for (const it of diagChosen) {
           lines.push(`- [${it.severity.toUpperCase()}] ${it.title}${it.desc ? ` — ${it.desc}` : ''}`);
         }
       }
@@ -1446,18 +1635,35 @@
         ? `<span class="pill pill-ok">${esc(t('enabled'))}</span>`
         : `<span class="pill pill-danger">${esc(t('disabled'))}</span>`;
 
-      const alertsHtml =
-        findings.length === 0
-          ? `<div class="alerts"><div class="alert alert-ok"><div class="alert-body"><div class="alert-title">✓ ${esc(t('noIssuesTitle'))}</div><div class="alert-desc">${esc(t('noIssuesDesc'))}</div></div></div></div>`
-          : `<div class="alerts">${findings
-              .map((f) => {
-                const cls = f.severity === 'critical' ? 'alert-critical' : f.severity === 'warning' ? 'alert-warning' : 'alert-info';
-                const icon = f.severity === 'critical' ? '⛔' : f.severity === 'warning' ? '⚠️' : 'ℹ️';
-                const descFn = t(`f_${f.id}_d`);
-                const desc = typeof descFn === 'function' ? descFn(f.data || {}) : '';
-                return `<div class="alert ${cls}"><div>${icon}</div><div class="alert-body"><div class="alert-title">${esc(t(`f_${f.id}_t`))}</div><div class="alert-desc">${esc(desc)}</div></div></div>`;
-              })
-              .join('')}</div>`;
+      const criticalFindings = findings.filter((f) => f.severity === 'critical');
+      const noteFindings = findings.filter((f) => f.severity !== 'critical');
+
+      const renderFindingItem = (f) => {
+        const cls = f.severity === 'critical' ? 'alert-critical' : f.severity === 'warning' ? 'alert-warning' : 'alert-info';
+        const pillCls = f.severity === 'critical' ? 'pill-danger' : f.severity === 'warning' ? 'pill-warn' : 'pill-info';
+        const descFn = t(`f_${f.id}_d`);
+        const desc = typeof descFn === 'function' ? descFn(f.data || {}) : '';
+        return `<div class="alert ${cls}"><span class="pill ${pillCls}">${esc(f.severity.toUpperCase())}</span><div class="alert-body"><div class="alert-title">${esc(t(`f_${f.id}_t`))}</div><div class="alert-desc">${esc(desc)}</div></div></div>`;
+      };
+
+      const alertsHtml = criticalFindings.length > 0
+        ? `<div class="alerts">${criticalFindings.map(renderFindingItem).join('')}</div>`
+        : '';
+
+      const notesHtml = noteFindings.length > 0
+        ? `
+          <details class="card card-gap notes-details" id="hwNotesDetails">
+            <summary>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="notes-chevron">▶</span>
+                <strong style="font-size:13px">${esc(t('notesCardTitle'))}</strong>
+                <span class="pill pill-muted num">${noteFindings.length}</span>
+              </div>
+              <span style="font-size:11.5px;color:var(--text-secondary)">${esc(t('notesCardHint'))}</span>
+            </summary>
+            <div class="notes-body">${noteFindings.map(renderFindingItem).join('')}</div>
+          </details>`
+        : `<div class="alerts" style="margin-top:4px"><div class="alert alert-ok"><div class="alert-body"><div class="alert-title">✓ ${esc(t('noIssuesTitle'))}</div><div class="alert-desc">${esc(t('noIssuesDesc'))}</div></div></div></div>`;
 
       const clockPct = cpu.maxClockMHz > 0 ? Math.min(100, Math.round((cpu.currentClockMHz / cpu.maxClockMHz) * 100)) : 0;
       const ramBarCls = (mem.usedPct || 0) >= 88 ? 'danger' : (mem.usedPct || 0) >= 75 ? 'warn' : 'ok';
@@ -1638,6 +1844,8 @@
             </div>
           </div>
         </section>
+
+        ${notesHtml}
       `;
     }
 
@@ -1812,13 +2020,23 @@
         return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingStorage'))}</div></div></div>`;
       }
 
+      const showCart = hasAiBridge();
       const highlightsHtml = (st.highlights || [])
         .map((h) => {
           const tierPill = h.tier === 1 ? '<span class="pill pill-ok">Tier 1</span>' : '<span class="pill pill-warn">Tier 2</span>';
+          const cKey = `cart:st:hl:${h.id}`;
+          const cTitle = `${t('hl_' + h.id)} (${fmtSizeMB(h.sizeMB)})`;
+          const cDesc = `Path: ${h.path} (Tier ${h.tier})`;
+          const chkHtml = showCart
+            ? `<input type="checkbox" data-cart-key="${esc(cKey)}" data-cart-tab="storage" data-cart-severity="${h.tier === 1 ? 'info' : 'warning'}" data-cart-title="${esc(cTitle)}" data-cart-desc="${esc(cDesc)}" ${state.cart[cKey] ? 'checked' : ''} style="accent-color:var(--accent);cursor:pointer" />`
+            : '';
           return `
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
-                <span class="kpi-label" style="margin:0">${esc(t('hl_' + h.id))}</span>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0">
+                  ${chkHtml}
+                  <span class="kpi-label" style="margin:0">${esc(t('hl_' + h.id))}</span>
+                </label>
                 ${tierPill}
               </div>
               <div class="kpi-value num">${fmtSizeMB(h.sizeMB)}</div>
@@ -1833,10 +2051,16 @@
         ? `<div class="hbar-list">${caches
             .map((c) => {
               const w = Math.max(3, Math.round(((c.sizeBytes || 0) / maxCacheB) * 100));
+              const cKey = `cart:st:cache:${c.app}`;
+              const cTitle = `${c.app} Cache (${fmtSizeMB(c.sizeMB)})`;
+              const cDesc = `Tier 1 rebuildable cache: ${(c.paths || []).join(' | ')}`;
+              const chkHtml = showCart
+                ? `<input type="checkbox" data-cart-key="${esc(cKey)}" data-cart-tab="storage" data-cart-severity="info" data-cart-title="${esc(cTitle)}" data-cart-desc="${esc(cDesc)}" ${state.cart[cKey] ? 'checked' : ''} style="accent-color:var(--accent);cursor:pointer" />`
+                : '';
               return `
                 <div class="hbar-item">
                   <div class="hbar-top">
-                    <span class="hbar-name">${esc(c.app)} <span class="pill pill-ok">Tier 1</span></span>
+                    <label class="hbar-name" style="cursor:pointer">${chkHtml} ${esc(c.app)} <span class="pill pill-ok">Tier 1</span></label>
                     <span class="mono">${fmtSizeMB(c.sizeMB)}</span>
                   </div>
                   <div class="bar-track"><div class="bar-fill ok" style="width:${w}%"></div></div>
@@ -1870,6 +2094,7 @@
           </div>
         </div>
 
+        ${renderCartBar()}
         ${st.partialScan ? `<div class="alerts"><div class="alert alert-info"><div>⏱️</div><div class="alert-body"><div class="alert-desc">${esc(t('partialScanNotice'))}</div></div></div></div>` : ''}
 
         <section class="grid-3">${highlightsHtml}</section>
@@ -1904,6 +2129,7 @@
             <table>
               <thead>
                 <tr>
+                  ${showCart ? '<th class="chk-cell"></th>' : ''}
                   <th>${esc(t('colAppName'))}</th>
                   <th>${esc(t('colType'))}</th>
                   <th class="td-right">${esc(t('colSize'))}</th>
@@ -1915,16 +2141,22 @@
                   dlFiles.length
                     ? dlFiles
                         .map(
-                          (f) => `
+                          (f) => {
+                            const cKey = `cart:st:dl:${f.name}`;
+                            const cTitle = `Downloads: ${f.name} (${fmtSizeMB(f.sizeMB)})`;
+                            const cDesc = `Tier 2 confirmation required (${f.isInstaller ? 'Installer' : 'Large file'}, modified ${f.modified})`;
+                            return `
                           <tr>
+                            ${showCart ? `<td class="chk-cell"><input type="checkbox" data-cart-key="${esc(cKey)}" data-cart-tab="storage" data-cart-severity="warning" data-cart-title="${esc(cTitle)}" data-cart-desc="${esc(cDesc)}" ${state.cart[cKey] ? 'checked' : ''} /></td>` : ''}
                             <td><strong>${esc(f.name)}</strong> ${f.isInstaller ? `<span class="pill pill-warn">${esc(t('installerBadge'))}</span>` : ''}</td>
                             <td class="mono">${esc(f.extension)}</td>
                             <td class="td-right mono">${fmtSizeMB(f.sizeMB)}</td>
                             <td class="td-right mono">${esc(f.modified)}</td>
-                          </tr>`
+                          </tr>`;
+                          }
                         )
                         .join('')
-                    : `<tr><td colspan="4">${esc(t('noData'))}</td></tr>`
+                    : `<tr><td colspan="${showCart ? 5 : 4}">${esc(t('noData'))}</td></tr>`
                 }
               </tbody>
             </table>
@@ -1946,6 +2178,21 @@
       const sw = state.software;
       if (!sw) {
         return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingSoftware'))}</div></div></div>`;
+      }
+
+      const showCart = hasAiBridge();
+      const renderSwChk = (cKey, title, desc, severity, guard) => {
+        if (!showCart) return '';
+        if (guard && guard.blocked) {
+          return `<td class="chk-cell"><input type="checkbox" class="chk-protected" data-guard-name="${esc(title)}" data-guard-reason="${esc(guard.reason)}" title="${esc(guard.reason)}" /></td>`;
+        }
+        return `<td class="chk-cell"><input type="checkbox" data-cart-key="${esc(cKey)}" data-cart-tab="software" data-cart-severity="${esc(severity)}" data-cart-title="${esc(title)}" data-cart-desc="${esc(desc)}" ${state.cart[cKey] ? 'checked' : ''} /></td>`;
+      };
+
+      const dualSet = new Set();
+      for (const d of (sw.dualInstalls || [])) {
+        dualSet.add((d.win32Name || '').toLowerCase());
+        dualSet.add((d.storeName || '').toLowerCase());
       }
 
       const cnt = sw.counts || {};
@@ -2002,6 +2249,7 @@
             <table>
               <thead>
                 <tr>
+                  ${showCart ? '<th class="chk-cell"></th>' : ''}
                   <th>${esc(t('colAppName'))}</th>
                   <th>${esc(t('colPublisher'))}</th>
                   <th>${esc(t('colType'))}</th>
@@ -2015,17 +2263,29 @@
                     ? apps
                         .slice(0, 200)
                         .map(
-                          (a) => `
-                          <tr>
-                            <td><strong>${esc(a.name)}</strong> ${a.version ? `<span style="font-size:11px;color:var(--text-tertiary)">v${esc(a.version)}</span>` : ''}</td>
+                          (a) => {
+                            const guard = checkNeverTouch(a.name, a.publisher, a.scope);
+                            const isDual = dualSet.has((a.name || '').toLowerCase());
+                            const cKey = `cart:sw:app:${a.kind}:${a.name}`;
+                            const cDesc = `App (${a.scope || a.kind})${a.publisher ? ` by ${a.publisher}` : ''}${a.sizeMB != null ? `, ${fmtSizeMB(a.sizeMB)}` : ''}`;
+                            return `
+                          <tr class="${guard.blocked ? 'row-protected' : ''}">
+                            ${renderSwChk(cKey, a.name, cDesc, 'warning', guard)}
+                            <td>
+                              <strong>${esc(a.name)}</strong>
+                              ${a.version ? `<span style="font-size:11px;color:var(--text-tertiary)">v${esc(a.version)}</span>` : ''}
+                              ${guard.blocked ? `<span class="pill pill-ok" title="${esc(guard.reason)}">${esc(t('protectedBadge'))}</span>` : ''}
+                              ${isDual ? `<span class="pill pill-warn">${esc(t('dualInstallBadge'))}</span>` : ''}
+                            </td>
                             <td style="color:var(--text-secondary)">${esc(a.publisher || '—')}</td>
                             <td><span class="pill ${a.kind === 'store' ? 'pill-info' : 'pill-muted'}">${esc(a.scope || a.kind)}</span></td>
                             <td class="td-right mono">${a.sizeMB != null ? fmtSizeMB(a.sizeMB) : '—'}</td>
                             <td class="td-right mono">${esc(a.installDate || '—')}</td>
-                          </tr>`
+                          </tr>`;
+                          }
                         )
                         .join('')
-                    : `<tr><td colspan="5">${esc(t('noData'))}</td></tr>`
+                    : `<tr><td colspan="${showCart ? 6 : 5}">${esc(t('noData'))}</td></tr>`
                 }
               </tbody>
             </table>
@@ -2037,22 +2297,28 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>${esc(t('colAppName'))}</th><th>${esc(t('colSource'))}</th><th>${esc(t('colCommand'))}</th></tr>
+                <tr>${showCart ? '<th class="chk-cell"></th>' : ''}<th>${esc(t('colAppName'))}</th><th>${esc(t('colSource'))}</th><th>${esc(t('colCommand'))}</th></tr>
               </thead>
               <tbody>
                 ${
                   list.length
                     ? list
                         .map(
-                          (s) => `
-                          <tr>
-                            <td><strong>${esc(s.name)}</strong></td>
+                          (s) => {
+                            const guard = checkNeverTouch(s.name, '', s.command);
+                            const cKey = `cart:sw:startup:${s.source}:${s.name}`;
+                            const cDesc = `Startup (${s.source}): ${s.command}`;
+                            return `
+                          <tr class="${guard.blocked ? 'row-protected' : ''}">
+                            ${renderSwChk(cKey, `Startup: ${s.name}`, cDesc, 'info', guard)}
+                            <td><strong>${esc(s.name)}</strong> ${guard.blocked ? `<span class="pill pill-ok" title="${esc(guard.reason)}">${esc(t('protectedBadge'))}</span>` : ''}</td>
                             <td><span class="pill pill-info">${esc(s.source)}</span></td>
                             <td class="td-path" title="${esc(s.command)}">${esc(s.command)}</td>
-                          </tr>`
+                          </tr>`;
+                          }
                         )
                         .join('')
-                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                    : `<tr><td colspan="${showCart ? 4 : 3}">${esc(t('noData'))}</td></tr>`
                 }
               </tbody>
             </table>
@@ -2063,22 +2329,28 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>${esc(t('colAppName'))}</th><th>${esc(t('colServiceState'))}</th><th>${esc(t('colCommand'))}</th></tr>
+                <tr>${showCart ? '<th class="chk-cell"></th>' : ''}<th>${esc(t('colAppName'))}</th><th>${esc(t('colServiceState'))}</th><th>${esc(t('colCommand'))}</th></tr>
               </thead>
               <tbody>
                 ${
                   list.length
                     ? list
                         .map(
-                          (s) => `
-                          <tr>
-                            <td><strong>${esc(s.displayName)}</strong><div class="mono" style="font-size:11px;color:var(--text-tertiary)">${esc(s.name)}</div></td>
+                          (s) => {
+                            const guard = checkNeverTouch(`${s.name} ${s.displayName}`, '', s.pathName);
+                            const cKey = `cart:sw:svc:${s.name}`;
+                            const cDesc = `Service (${s.state}/${s.startMode}, suggest Manual): ${s.pathName}`;
+                            return `
+                          <tr class="${guard.blocked ? 'row-protected' : ''}">
+                            ${renderSwChk(cKey, `Service: ${s.displayName} (${s.name})`, cDesc, 'warning', guard)}
+                            <td><strong>${esc(s.displayName)}</strong> ${guard.blocked ? `<span class="pill pill-ok" title="${esc(guard.reason)}">${esc(t('protectedBadge'))}</span>` : ''}<div class="mono" style="font-size:11px;color:var(--text-tertiary)">${esc(s.name)}</div></td>
                             <td><span class="pill ${s.state === 'Running' ? 'pill-ok' : 'pill-muted'}">${esc(s.state)}</span> <span class="pill pill-muted">${esc(s.startMode)}</span></td>
                             <td class="td-path" title="${esc(s.pathName)}">${esc(s.pathName)}</td>
-                          </tr>`
+                          </tr>`;
+                          }
                         )
                         .join('')
-                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                    : `<tr><td colspan="${showCart ? 4 : 3}">${esc(t('noData'))}</td></tr>`
                 }
               </tbody>
             </table>
@@ -2089,22 +2361,28 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>${esc(t('colTaskPath'))}</th><th>${esc(t('colServiceState'))}</th><th>${esc(t('colCommand'))}</th></tr>
+                <tr>${showCart ? '<th class="chk-cell"></th>' : ''}<th>${esc(t('colTaskPath'))}</th><th>${esc(t('colServiceState'))}</th><th>${esc(t('colCommand'))}</th></tr>
               </thead>
               <tbody>
                 ${
                   list.length
                     ? list
                         .map(
-                          (tk) => `
-                          <tr>
-                            <td><strong>${esc(tk.taskName)}</strong><div class="mono" style="font-size:11px;color:var(--text-tertiary)">${esc(tk.taskPath)}</div></td>
+                          (tk) => {
+                            const guard = checkNeverTouch(tk.taskName, tk.taskPath, tk.action);
+                            const cKey = `cart:sw:task:${tk.taskPath}${tk.taskName}`;
+                            const cDesc = `ScheduledTask (${tk.taskPath}${tk.taskName}): ${tk.action || '—'}`;
+                            return `
+                          <tr class="${guard.blocked ? 'row-protected' : ''}">
+                            ${renderSwChk(cKey, `Task: ${tk.taskName}`, cDesc, 'info', guard)}
+                            <td><strong>${esc(tk.taskName)}</strong> ${guard.blocked ? `<span class="pill pill-ok" title="${esc(guard.reason)}">${esc(t('protectedBadge'))}</span>` : ''}<div class="mono" style="font-size:11px;color:var(--text-tertiary)">${esc(tk.taskPath)}</div></td>
                             <td><span class="pill pill-info">${esc(tk.state)}</span></td>
                             <td class="td-path" title="${esc(tk.action)}">${esc(tk.action || '—')}</td>
-                          </tr>`
+                          </tr>`;
+                          }
                         )
                         .join('')
-                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                    : `<tr><td colspan="${showCart ? 4 : 3}">${esc(t('noData'))}</td></tr>`
                 }
               </tbody>
             </table>
@@ -2115,27 +2393,40 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>${esc(t('colType'))}</th><th>${esc(t('colAppName'))}</th><th>${esc(t('colTarget'))}</th></tr>
+                <tr>${showCart ? '<th class="chk-cell"></th>' : ''}<th>${esc(t('colType'))}</th><th>${esc(t('colAppName'))}</th><th>${esc(t('colTarget'))}</th></tr>
               </thead>
               <tbody>
                 ${
                   list.length
                     ? list
                         .map(
-                          (sc) => `
+                          (sc) => {
+                            const cKey = `cart:sw:sc:${sc.path}`;
+                            const cDesc = `${sc.type}: ${sc.path} -> ${sc.target || ''}`;
+                            return `
                           <tr>
+                            ${renderSwChk(cKey, `Shortcut: ${sc.name}`, cDesc, 'info', { blocked: false })}
                             <td><span class="pill ${sc.type === 'broken_lnk' ? 'pill-danger' : 'pill-warn'}">${esc(sc.type === 'broken_lnk' ? t('brokenLnk') : t('urlLink'))}</span></td>
                             <td><strong>${esc(sc.name)}</strong><div class="td-path" title="${esc(sc.path)}">${esc(sc.path)}</div></td>
                             <td class="td-path" title="${esc(sc.target)}">${esc(sc.target || '—')}</td>
-                          </tr>`
+                          </tr>`;
+                          }
                         )
                         .join('')
-                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                    : `<tr><td colspan="${showCart ? 4 : 3}">${esc(t('noData'))}</td></tr>`
                 }
               </tbody>
             </table>
           </div>`;
       }
+
+      const guardBanner = state.guardWarning
+        ? `<div class="alerts"><div class="alert alert-warning"><div>🛡️</div><div class="alert-body"><div class="alert-title">${esc(state.guardWarning.title)}</div><div class="alert-desc">${esc(state.guardWarning.reason)}</div></div><button type="button" class="btn btn-sm" data-action="dismiss-guard">✕</button></div></div>`
+        : '';
+
+      const dualBanner = (sw.dualInstalls || []).length > 0
+        ? `<div class="alerts"><div class="alert alert-info"><span class="pill pill-warn">${esc(t('dualInstallBadge'))}</span><div class="alert-body"><div class="alert-title">${esc(t('dualInstallBanner')(sw.dualInstalls.length))}</div><div class="alert-desc">${esc(sw.dualInstalls.map((d) => `${d.win32Name} ↔ ${d.storeName}`).join(' · '))}</div></div></div></div>`
+        : '';
 
       return `
         <div class="toolbar">
@@ -2153,6 +2444,9 @@
             </button>
           </div>
         </div>
+        ${guardBanner}
+        ${renderCartBar()}
+        ${dualBanner}
         <section class="card">${bodyHtml}</section>
       `;
     }
@@ -2208,6 +2502,8 @@
                           <div style="flex:1;min-width:0">
                             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                               <span class="pill ${pillCls}">${esc(it.severity.toUpperCase())}</span>
+                              ${it.isCart ? `<span class="pill pill-info">${esc(t('cartBadge'))}</span>` : ''}
+                              ${it.isTuning ? `<span class="pill pill-ok">${esc(t('tuningBadge'))}</span>` : ''}
                               <strong>${esc(it.title)}</strong>
                             </div>
                             ${it.desc ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">${esc(it.desc)}</div>` : ''}
@@ -2305,7 +2601,16 @@
       else if (act === 'refresh-processes') fetchTab('processes');
       else if (act === 'refresh-storage') fetchTab('storage');
       else if (act === 'refresh-software') fetchTab('software');
-      else if (act.startsWith('scan-tab-')) {
+      else if (act === 'cart-clear') {
+        state.cart = {};
+        state.handoffCustomText = null;
+        renderAll();
+      } else if (act === 'go-handoff') {
+        switchTab('handoff');
+      } else if (act === 'dismiss-guard') {
+        state.guardWarning = null;
+        renderActivePanel();
+      } else if (act.startsWith('scan-tab-')) {
         const targetTab = act.replace('scan-tab-', '');
         fetchTab(targetTab);
       } else if (act === 'handoff-select-all') {
@@ -2349,6 +2654,36 @@
       if (e.target.id === 'swSortSelect') {
         state.swSort = e.target.value;
         renderActivePanel();
+        return;
+      }
+      if (e.target.dataset.guardName) {
+        e.target.checked = false;
+        const name = e.target.dataset.guardName;
+        const reason = e.target.dataset.guardReason || '';
+        state.guardWarning = {
+          title: t('guardBlockedTitle')(name),
+          reason,
+        };
+        showToast(t('guardBlockedTitle')(name));
+        renderActivePanel();
+        return;
+      }
+      if (e.target.dataset.cartKey) {
+        const key = e.target.dataset.cartKey;
+        if (e.target.checked) {
+          state.cart[key] = {
+            key,
+            tab: e.target.dataset.cartTab || 'storage',
+            severity: e.target.dataset.cartSeverity || 'info',
+            title: e.target.dataset.cartTitle || key,
+            desc: e.target.dataset.cartDesc || '',
+          };
+          state.handoffSelected[key] = true;
+        } else {
+          delete state.cart[key];
+        }
+        state.handoffCustomText = null;
+        renderAll();
         return;
       }
       if (e.target.dataset.handoffKey) {

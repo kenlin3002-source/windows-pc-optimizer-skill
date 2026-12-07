@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 import server as mcp_server  # noqa: E402
 from collectors import hardware as hw_mod  # noqa: E402
 from collectors import prefs as prefs_mod  # noqa: E402
+from collectors import software as sw_mod  # noqa: E402
 
 
 class TestProtocolAndManifest(unittest.TestCase):
@@ -98,6 +99,9 @@ class TestProtocolAndManifest(unittest.TestCase):
         raw_template = (REPO_ROOT / "ui" / "dashboard.html").read_text(encoding="utf-8")
         self.assertNotIn("https://", raw_template)
         self.assertNotIn("http://", raw_template)
+        self.assertIn("hwNotesDetails", raw_template)
+        self.assertIn("checkNeverTouch", raw_template)
+        self.assertIn("【強制安全守則】", raw_template)
 
 
 class TestSafetyAndInvariants(unittest.TestCase):
@@ -147,6 +151,30 @@ class TestSafetyAndInvariants(unittest.TestCase):
         self.assertEqual(norm["physicalDisks"][0]["smartStatus"], "unknown")
         finding_ids = [f["id"] for f in norm["findings"]]
         self.assertIn("smart_unknown", finding_ids)
+
+    def test_tuning_findings_and_dual_install_detection(self) -> None:
+        mock_hw = {
+            "system": {"uptimeDays": 1.0, "powerScheme": "Balanced", "isBalancedOrSaver": True},
+            "edgePolicy": {"startupBoostBlocked": False, "backgroundModeBlocked": False, "autoLaunchTasksCount": 2, "lockedDown": False},
+            "cpus": [],
+            "memory": {},
+            "gpus": [],
+            "volumes": [],
+            "physicalDisks": [],
+            "defender": {"available": True, "realTimeProtectionEnabled": True, "signatureAgeDays": 0},
+        }
+        norm = hw_mod.normalize_hardware_payload(mock_hw)
+        fids = [f["id"] for f in norm["findings"]]
+        self.assertIn("power_balanced", fids)
+        self.assertIn("edge_background_active", fids)
+
+        duals = sw_mod.detect_dual_installations(
+            [{"name": "Dropbox", "sizeMB": 320.0}, {"name": "7-Zip 24.08 (x64)", "sizeMB": 5.0}],
+            [{"name": "DropboxInc.Dropbox"}, {"name": "Microsoft.WindowsNotepad"}],
+        )
+        self.assertEqual(len(duals), 1)
+        self.assertEqual(duals[0]["win32Name"], "Dropbox")
+        self.assertEqual(duals[0]["storeName"], "DropboxInc.Dropbox")
 
     def test_prefs_store_persistence_and_validation(self) -> None:
         with tempfile.TemporaryDirectory() as td:

@@ -193,6 +193,33 @@ def evaluate_hardware_findings(data: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
 
+    # 8. Power scheme balanced/saver on Modern Standby
+    if sys_info.get("isBalancedOrSaver"):
+        findings.append(
+            {
+                "id": "power_balanced",
+                "severity": "info",
+                "category": "tuning",
+                "data": {"powerScheme": sys_info.get("powerScheme", "Balanced")},
+            }
+        )
+
+    # 9. Edge background boost / auto-launch not locked down
+    edge_pol = data.get("edgePolicy") or {}
+    if edge_pol and not edge_pol.get("lockedDown"):
+        findings.append(
+            {
+                "id": "edge_background_active",
+                "severity": "info",
+                "category": "tuning",
+                "data": {
+                    "autoLaunchTasksCount": edge_pol.get("autoLaunchTasksCount", 0),
+                    "startupBoostBlocked": edge_pol.get("startupBoostBlocked", False),
+                    "backgroundModeBlocked": edge_pol.get("backgroundModeBlocked", False),
+                },
+            }
+        )
+
     return findings
 
 
