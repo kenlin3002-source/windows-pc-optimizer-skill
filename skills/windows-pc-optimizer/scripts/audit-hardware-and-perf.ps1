@@ -132,6 +132,38 @@ Write-Output "=== 9. ACTIVE POWER SCHEME ==="
 powercfg /getactivescheme
 powercfg /list
 
+Write-Output "`n=== 9B. SSD TRIM, STORAGE SENSE & DELIVERY OPTIMIZATION ==="
+$trimOut = @(fsutil behavior query DisableDeleteNotify)
+if ($trimOut.Count -gt 0) {
+    foreach ($line in $trimOut) {
+        if ($line) { Write-Output $line }
+    }
+    if (($trimOut -join ' ') -match '=\s*1\b') {
+        Write-Output "[DIAGNOSTIC FLAG] SSD TRIM appears disabled (DisableDeleteNotify = 1); enabling TRIM preserves SSD write performance and endurance."
+    }
+} else {
+    Write-Output "(fsutil TRIM query unavailable)"
+}
+
+$ssPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy'
+$ssEnabled = $false
+if (Test-Path -LiteralPath $ssPath) {
+    $ssProps = Get-ItemProperty -LiteralPath $ssPath
+    if ($ssProps -and $ssProps.'01' -eq 1) { $ssEnabled = $true }
+}
+$doPolicy = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'
+$doMode = if ($doPolicy -and ($null -ne $doPolicy.DODownloadMode)) { $doPolicy.DODownloadMode } else { 'Default (Unconfigured)' }
+$doSvc = Get-Service -Name 'DoSvc'
+[PSCustomObject]@{
+    StorageSense_Enabled  = $ssEnabled
+    DeliveryOpt_Mode      = $doMode
+    DoSvc_Status          = if ($doSvc) { $doSvc.Status } else { 'Unknown' }
+    DoSvc_StartType       = if ($doSvc) { $doSvc.StartType } else { 'Unknown' }
+} | Format-Table -AutoSize
+if (-not $ssEnabled) {
+    Write-Output "[DIAGNOSTIC NOTE] Windows Storage Sense is OFF; enabling it automates safe Temp/Recycle Bin maintenance."
+}
+
 Write-Output "`n=== 10. TOP 15 PROCESSES BY RAM (MB) ==="
 Get-Process | Group-Object ProcessName | ForEach-Object {
     [PSCustomObject]@{

@@ -4,14 +4,16 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-agentskills.io-green.svg)](https://agentskills.io)
 
-**A safety-hardened, root-cause-first Windows 11 optimization Agent Skill (`SKILL.md`)** built for Antigravity, Claude Code, Cursor, Codex, and GitHub Copilot. *(Designed and tested for Windows 11 22H2–25H2; Windows 10 is untested.)*
+**A safety-hardened, holistic 4-pillar Windows 11 optimization Agent Skill (`SKILL.md`)** built for Antigravity, Claude Code, Cursor, Codex, and GitHub Copilot. *(Designed and tested for Windows 11 22H2–25H2; Windows 10 is untested.)*
 
-Most "Windows debloat" prompts and scripts blindly strip apps or flip registry keys. **`windows-pc-optimizer`** is engineered around four concrete safety differentiators:
+Most "Windows debloat" prompts and scripts only delete files or blindly flip registry keys. **`windows-pc-optimizer` v2.0** treats PC optimization as a complete system-health discipline—built around **4 Holistic Pillars**, an **optional `pc-dashboard` MCP visual companion**, and **CI-verified read-only safety**:
 
-- **Hardware & Security Triage First**: Checks SSD SMART reliability (explicitly reporting `Unknown` when unreadable rather than assuming healthy), CPU clock throttling, and Windows Defender status *before* attributing lag to software bloat.
+- **Pillar 1 — Hardware, Thermal & Security Triage**: Checks SSD SMART reliability (explicitly reporting `Unknown` when unreadable), CPU clock throttling, SSD TRIM, Windows Defender status, and RAM/virtual commit pressure *before* attributing lag to software bloat.
+- **Pillar 2 — Root-Cause Cleanup & Debloating**: Uncovers persistence layers standard cleaners miss (5-location startups, non-System32 services, scheduled tasks, `*-updater` caches, Electron bloat, OEM adware) behind a strict **3-Tier Approval Gate** and **Hard Never-Touch Core**.
+- **Pillar 3 — System Performance & UX Tuning**: Safely tunes Windows 11 responsiveness—Power Plan & Modern Standby hygiene, Storage Sense automation, Delivery Optimization P2P caps, visual effects vs. battery, browser Memory Saver, and clean GPU driver upgrades—without snake-oil tweaks.
+- **Pillar 4 — Proactive Storage Architecture**: Diagnoses unbalanced multi-partition layouts (e.g., cramped `C:` + empty `D:`) and guides safe, SHA-256-verified cold-data offloading, Windows Known Folder relocation, and File Explorer Quick Access hygiene.
+- **Optional `pc-dashboard` MCP Companion**: Automatically pairs with the `pc-dashboard` MCP server (`open_pc_dashboard`) for live visual diagnostics and interactive handoffs—while remaining **100% standalone via bundled read-only PowerShell scripts** when no MCP server is installed.
 - **CI-Scanned Read-Only Bundled Scripts**: Every bundled PowerShell script is scanned on `windows-latest` via [GitHub Actions PowerShell AST checks](./.github/workflows/validate.yml) (blocking modifying cmdlets, dynamic `& $var` calls, file redirections, dangerous `.NET`/COM write methods, and network calls)—read-only by automated verification, not just promise.
-- **3-Tier Approval Gate & Hard Never-Touch Core**: Explicitly protects `Edge WebView2`, Windows `Memory Compression`, Defender, OEM Fn-key services, Microsoft Store/WinGet, and runtimes; requires individual confirmation for Recycle Bin and `Downloads` installers (Tier 2).
-- **Real-World Edge-Case Guardrails**: Blocks recursive deletion on live `ReparsePoint` cloud/phone mounts (`CrossDevice`, `OneDrive`), stores `reg export` backups and two-stage manifest logs **outside `%TEMP%`**, guards legacy MSI uninstalls with 60-second timeouts, and respects Windows 11 24H2/25H2 `UCPD` / `UserChoiceLatest`.
 
 ---
 
@@ -75,13 +77,15 @@ windows-pc-optimizer-skill/
 ├── .gitignore
 └── skills/
     └── windows-pc-optimizer/
-        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.2.0)
+        ├── SKILL.md                              # Core instructions & YAML frontmatter (v2.0.0)
         ├── references/
         │   ├── safety-guardrails.md              # Restore Point, reg export/import, Never-Touch & ReparsePoint rules
         │   ├── root-cause-diagnosis.md           # SMART, thermal, Defender, RAM/Compression & Fast Startup matrix
-        │   └── bloatware-and-adware-catalog.md   # Expandable OEM/adware catalog, Edge policy rollback & MSI timeouts
+        │   ├── bloatware-and-adware-catalog.md   # Expandable OEM/adware catalog, Edge policy rollback & MSI timeouts
+        │   ├── system-tuning-guide.md            # Power/Standby, TRIM, Storage Sense, Delivery Opt, UI & GPU tuning
+        │   └── storage-architecture-guide.md     # C:/D: partition layout, Known Folders, SHA-256 moves & Quick Access
         └── scripts/
-            ├── audit-hardware-and-perf.ps1       # Read-only Phase 1 hardware, SMART, Defender & perf audit
+            ├── audit-hardware-and-perf.ps1       # Read-only Phase 1 hardware, SMART, Defender, TRIM & perf audit
             ├── audit-storage-and-bloat.ps1       # Read-only Phase 2 ReparsePoint-safe storage/bloat/shortcut audit
             └── verify-cleanup.ps1                # Read-only Phase 5 quantitative post-change verifier
 ```
@@ -114,8 +118,10 @@ Copy `skills/windows-pc-optimizer/` into `.agents/skills/windows-pc-optimizer/` 
 
 Once installed, prompt your AI agent in any language (the agent will respond in your language):
 
-- *"Check my PC's hardware bottlenecks, SSD health, and storage layout—I want my laptop to run faster safely."*
+- *"Check my PC's hardware bottlenecks, SSD health, TRIM, and storage layout—I want my laptop to run faster safely."*
 - *"Audit my Windows 11 PC for adware, bloatware, and hidden caches, then give me a tiered cleanup plan."*
+- *"Tune Windows 11 power, Storage Sense, and visual settings for my 8 GB laptop without breaking anything."*
+- *"My `C:` drive is cramped while `D:` is mostly empty—help me safely reorganize my folders and offload cold data with SHA-256 verification."*
 - *"Quick mode: stop Microsoft Edge from popping up and opening my PDFs without breaking WebView2."*
 
 ---

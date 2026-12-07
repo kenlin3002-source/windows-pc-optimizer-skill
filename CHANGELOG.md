@@ -2,6 +2,15 @@
 
 All notable changes to `windows-pc-optimizer` are documented in this file.
 
+## [2.0.0] - 2026-12-08
+
+### Added (Holistic 4-Pillar PC Optimization & Optional MCP Integration)
+- **4-Pillar Holistic Architecture** in `SKILL.md`: evolved from a primarily cleanup-focused workflow into a complete Windows 11 optimization methodology covering **(1) Hardware, Thermal & Security Triage**, **(2) Root-Cause Cleanup & Debloating**, **(3) System Performance & UX Tuning**, and **(4) Proactive Storage Architecture**.
+- **Optional `pc-dashboard` MCP Companion Integration**: `SKILL.md` now detects and pairs with `open_pc_dashboard` (deep-linking to `hardware`, `processes`, `storage`, `software`, and `handoff` tabs) when available, while maintaining 100% standalone CLI script fallback when no MCP server is installed.
+- **New Reference — [`references/system-tuning-guide.md`](./skills/windows-pc-optimizer/references/system-tuning-guide.md)**: evidence-based Windows 11 tuning playbook covering Power Plans & Modern Standby, SSD TRIM & Storage Sense, Delivery Optimization P2P caps, visual effects/transparency tuning, browser Memory Saver & hardware acceleration, and clean OEM/GPU driver updates—plus an explicit *"Snake-Oil & Unsafe Tweaks"* reject list.
+- **New Reference — [`references/storage-architecture-guide.md`](./skills/windows-pc-optimizer/references/storage-architecture-guide.md)**: proactive multi-partition storage planning (`C:` OS/Apps vs. `D:` Cold Data/Media), official Windows Known Folder relocation, SHA-256-verified `robocopy` migration patterns, File Explorer Quick Access hygiene, and safe Dev/ML cache offloading.
+- **Read-Only Tuning Audit (Section 9B)** in `audit-hardware-and-perf.ps1`: added strictly read-only checks for SSD TRIM (`fsutil behavior query DisableDeleteNotify`), Windows Storage Sense policy state, and Delivery Optimization (`DODownloadMode` & `DoSvc`).
+
 ## [1.2.0] - 2026-12-08
 
 ### Added (Zero-Blind-Spot Scanning)
