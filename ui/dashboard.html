@@ -1,0 +1,2470 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>電腦儀表板 · PC Dashboard</title>
+  <style>
+    :root {
+      --bg-primary: var(--color-background-primary, #ffffff);
+      --bg-secondary: var(--color-background-secondary, #f6f8fb);
+      --bg-tertiary: var(--color-background-tertiary, #edf1f7);
+      --text-primary: var(--color-text-primary, #14171f);
+      --text-secondary: var(--color-text-secondary, #525d6f);
+      --text-tertiary: var(--color-text-tertiary, #7a8599);
+      --border-primary: var(--color-border-primary, rgba(20, 23, 31, 0.12));
+      --border-secondary: var(--color-border-secondary, rgba(20, 23, 31, 0.07));
+      --accent: #0ea5e9;
+      --accent-2: #6366f1;
+      --accent-soft: rgba(14, 165, 233, 0.14);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --info: #3b82f6;
+      --info-soft: rgba(59, 130, 246, 0.14);
+      --muted-soft: rgba(122, 133, 153, 0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: var(--color-background-primary, #0d1117);
+      --bg-secondary: var(--color-background-secondary, #161b22);
+      --bg-tertiary: var(--color-background-tertiary, #21262d);
+      --text-primary: var(--color-text-primary, #f0f6fc);
+      --text-secondary: var(--color-text-secondary, #9ea7b3);
+      --text-tertiary: var(--color-text-tertiary, #7d8590);
+      --border-primary: var(--color-border-primary, rgba(240, 246, 252, 0.13));
+      --border-secondary: var(--color-border-secondary, rgba(240, 246, 252, 0.07));
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-title h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Segmented Language Switch */
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-tertiary);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+    .hidden { display: none !important; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-info { background: var(--info-soft); color: var(--info); }
+    .pill-muted { background: var(--muted-soft); color: var(--text-secondary); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-primary);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(14, 165, 233, 0.28);
+    }
+    .tab-badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+    .tab-btn.active .tab-badge {
+      background: rgba(14, 165, 233, 0.2);
+      color: var(--accent);
+    }
+
+    /* Section toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .wrap { padding: 12px 12px 28px; }
+      .kpi-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .card-gap { margin-bottom: 14px; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Progress Bars */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-tertiary);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .bar-fill.ok { background: var(--ok); }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.danger { background: var(--danger); }
+    .bar-fill.purple { background: var(--accent-2); }
+
+    /* Key-value rows */
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-secondary);
+    }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv-key { color: var(--text-secondary); font-size: 12px; flex-shrink: 0; }
+    .kv-val { font-weight: 600; text-align: right; word-break: break-word; }
+
+    /* Alerts */
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+    }
+    .alert-critical { border-color: rgba(239, 68, 68, 0.45); background: var(--danger-soft); }
+    .alert-warning { border-color: rgba(245, 158, 11, 0.45); background: var(--warn-soft); }
+    .alert-info { border-color: rgba(59, 130, 246, 0.35); background: var(--info-soft); }
+    .alert-ok { border-color: rgba(16, 185, 129, 0.4); background: var(--ok-soft); }
+    .alert-body { flex: 1; min-width: 0; }
+    .alert-title { font-weight: 700; font-size: 12.5px; }
+    .alert-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-secondary);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-tertiary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .td-right { text-align: right; white-space: nowrap; }
+    .td-path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Horizontal Bar List (Storage) */
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .hbar-item { display: flex; flex-direction: column; gap: 4px; }
+    .hbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .hbar-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* Inputs & Filters */
+    .input, .select {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .subtab {
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(14, 165, 233, 0.35);
+    }
+
+    /* Toggle Switch */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch-label input { accent-color: var(--accent); cursor: pointer; }
+
+    /* Handoff */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      cursor: pointer;
+    }
+    .check-item input { margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+    .preview-box {
+      width: 100%;
+      min-height: 155px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    /* Loading & Empty & Toast */
+    .loading-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 40px 16px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid var(--border-primary);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .note-box {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--bg-tertiary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M5 10h3l2-4 3 8 2-4h4"></path>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1 id="appTitle">電腦儀表板</h1>
+          <div class="brand-meta">
+            <span class="pill pill-ok" id="readOnlyPill">🔒 100% 唯讀檢視</span>
+            <span id="hostSubtitle">Windows 11</span>
+            <span id="lastUpdated"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="zh-Hant">繁中</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="btn btn-primary hidden" id="headerAiBtn"></button>
+        <button type="button" class="btn hidden" id="headerCopyBtn"></button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="mainTabs" role="tablist"></nav>
+
+    <main id="panelRoot"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+/*__MCP_EXT_APPS_SDK__*/
+  </script>
+
+  <script type="module">
+    const {
+      App,
+      applyDocumentTheme,
+      applyHostStyleVariables,
+      applyHostFonts,
+    } = globalThis.__McpExtApps || {};
+
+    // =========================================================================
+    // Bilingual i18n Dictionary (Traditional Chinese / English)
+    // =========================================================================
+    const I18N = {
+      'zh-Hant': {
+        appTitle: '電腦儀表板',
+        readOnlyPill: '🔒 100% 唯讀安全模式',
+        updatedPrefix: '更新於',
+        headerAiBtn: '✨ 請 AI 安全診斷／優化',
+        headerCopyBtn: '📋 複製診斷摘要',
+        tab_hardware: '硬體與健康總覽',
+        tab_processes: '即時耗資源監控',
+        tab_storage: '儲存與快取佔用',
+        tab_software: '軟體與背景常駐',
+        tab_handoff: 'AI 診斷交接',
+        refresh: '重新整理',
+        refreshing: '掃描中…',
+        loadingHardware: '正在唯讀採集硬體與健康狀態…',
+        loadingProcesses: '正在取得即時 CPU 與記憶體程序…',
+        loadingStorage: '正在安全掃描磁碟、AppData 與快取（跳過 ReparsePoint）…',
+        loadingSoftware: '正在掃描已安裝軟體、啟動項、服務、排程與捷徑…',
+        errorPrefix: '掃描失敗：',
+        retry: '重試',
+        noIssuesTitle: '未偵測到明顯硬體或防護異常',
+        noIssuesDesc: 'CPU、RAM、磁碟剩餘空間與 Windows Defender 目前狀態正常（唯讀檢視）。',
+        kpiCpu: 'CPU 即時負載',
+        kpiRam: '實體記憶體使用率',
+        kpiDisk: '磁碟最低可用率',
+        kpiDefender: 'Windows Defender',
+        cardCpu: '處理器與降頻偵測',
+        cardMemory: '記憶體、壓縮與分頁檔壓力',
+        cardVolumes: '磁碟槽容量（C / D 槽）',
+        cardSmart: '實體硬碟與 SMART 健康狀態',
+        cardGpu: '顯示卡與驅動程式',
+        cardSecurity: 'Windows Defender 與系統狀態',
+        coresThreads: '實體核心 / 執行緒',
+        clockNowMax: '即時 / 最高時脈',
+        throttleStatus: '降頻偵測',
+        throttleOk: '正常（無降頻跡象）',
+        throttleWarn: '疑似過熱／功耗降頻',
+        ramPhysical: '實體 RAM（已用 / 總量）',
+        ramFree: '可用實體 RAM',
+        ramVirtual: '虛擬記憶體提交（Commit）',
+        ramCompression: 'Memory Compression',
+        ramCompNote: 'Windows 正常記憶體壓縮機制，可減少硬碟分頁寫入；僅供判斷 RAM 壓力，切勿停用。',
+        ramPagefile: '分頁檔使用（目前 / 峰值 / 配置）',
+        ramArch: '記憶體架構',
+        ramSoldered: '焊死（不可擴充）',
+        ramUpgradeable: '插槽式（可擴充）',
+        ramHybrid: '混合（焊死＋插槽）',
+        ramUnknown: '未明確標示',
+        ramModulesCount: '已偵測通道／模組',
+        slotsLabel: '插槽數',
+        diskName: '硬碟型號',
+        diskBus: '介面 / 類型',
+        diskSize: '容量',
+        diskSmart: 'SMART 驗證狀態',
+        diskMetrics: '溫度 / 磨損 / 未修正錯誤',
+        smartHealthy: '已驗證健康',
+        smartWarning: '溫度偏高警告',
+        smartCritical: '危險（高磨損或錯誤）',
+        smartUnknown: 'Unknown（未驗證健康）',
+        smartUnknownHint: '讀不到 SMART 計數器（常見於 RAID/Intel VMD 驅動或無管理員權限），系統不誤報健康。',
+        gpuModel: '顯示卡',
+        gpuDriverVer: '驅動版本',
+        gpuDriverDate: '驅動日期',
+        yearsAgo: '年前',
+        defAntivirus: '防毒引擎',
+        defRealtime: '即時防護',
+        defSigAge: '病毒碼天數',
+        defQuickScan: '上次快速掃描',
+        defFullScan: '上次完整掃描',
+        enabled: '開啟',
+        disabled: '關閉',
+        unknown: 'Unknown',
+        days: '天',
+        sysModel: '裝置型號',
+        sysOs: '作業系統',
+        sysUptime: '連續開機時間',
+        sysPower: '電源方案',
+        freeOf: '可用 / 共',
+        usedLabel: '已用',
+        autoRefresh: '自動更新 (3s)',
+        autoPausedHint: '（切離此分頁時自動暫停）',
+        totalProcs: '執行中程序總數',
+        topMemTitle: 'Top 記憶體消耗程序',
+        topCpuTitle: 'Top CPU 消耗程序',
+        colProcess: '程序名稱',
+        colInstances: '數量',
+        colMemory: '記憶體',
+        colRamShare: 'RAM 占比',
+        colCpuPct: '即時 CPU %',
+        colCpuSec: '累計 CPU (秒)',
+        cpuFallbackNote: 'PerfCounter 暫時不可用，已自動改顯示累計 CPU 時間（秒）。',
+        reparseSafeBadge: '🛡️ 已啟用 ReparsePoint 防迴圈保護',
+        partialScanNotice: '部分超大資料夾達安全逾時上限，已回傳目前掃描結果以防卡頓。',
+        scanTime: '耗時',
+        secUnit: '秒',
+        hl_user_temp: '使用者 Temp（Tier 1 可安全重建）',
+        hl_c_temp: 'C:\\Temp（Tier 1）',
+        hl_recycle_bin: '資源回收筒（Tier 2 需確認）',
+        hl_wu_download: 'Windows Update 下載快取（Tier 1）',
+        hl_downloads: 'Downloads 下載資料夾（Tier 2）',
+        cardHighlights: '重點暫存與回收區摘要',
+        cardCaches: '瀏覽器 / Electron / IDE 可重建快取',
+        noLargeCaches: '未偵測到超過 5 MB 的常見可重建快取。',
+        cardAppDataLocal: 'AppData\\Local 前 15 大資料夾',
+        cardAppDataRoaming: 'AppData\\Roaming 前 15 大資料夾',
+        cardUserProfile: '使用者家目錄主要資料夾',
+        cardDriveFolders: '固定磁碟槽主要資料夾',
+        cardDownloads: 'Downloads 大檔與安裝檔（>=15 MB 或安裝包）',
+        cloudProtected: '☁️ 雲端 / ReparsePoint（已跳過保護）',
+        installerBadge: '安裝檔',
+        noData: '目前無資料',
+        swSub_apps: '已安裝應用程式',
+        swSub_startup: '開機啟動項',
+        swSub_services: '非系統背景服務',
+        swSub_tasks: '非微軟排程工作',
+        swSub_shortcuts: '失效捷徑與 .url',
+        swFilterAll: '全部',
+        swFilterWin32: 'Win32 桌面',
+        swFilterStore: 'Store / AppX',
+        swSearchPlaceholder: '搜尋應用程式名稱或發行商…',
+        sortSize: '依大小排序（大→小）',
+        sortName: '依名稱排序（A→Z）',
+        sortDate: '依安裝日期排序（新→舊）',
+        colAppName: '名稱',
+        colPublisher: '發行商',
+        colVersion: '版本',
+        colSize: '估計大小',
+        colInstallDate: '安裝日期',
+        colType: '類型',
+        colSource: '來源',
+        colCommand: '指令 / 路徑',
+        colServiceState: '狀態 / 啟動',
+        colTaskPath: '工作路徑 / 名稱',
+        colTarget: '指向目標',
+        brokenLnk: '失效 .LNK',
+        urlLink: '.URL 連結',
+        handoffTitle: '交接給 windows-pc-optimizer 安全診斷與優化',
+        handoffDesc: '此儀表板維持 100% 唯讀。你可以勾選下方偵測項目，一鍵送回對話交由 windows-pc-optimizer Skill 執行嚴格的三層核准、登錄檔備份與安全清理。',
+        handoffMode: '建議執行模式',
+        modeQuick: 'Quick Mode（僅針對下方勾選項目）',
+        modeFull: 'Full Audit Mode（完整五階段根因檢查）',
+        selectAll: '全選',
+        selectNone: '全不選',
+        scanMissingTabs: '尚未掃描的分頁：',
+        scanNow: '立即掃描',
+        handoffPreview: '將傳送給 AI 的結構化診斷摘要（可先微調）',
+        sendToAiBtn: '✨ 直接送出請 AI 安全診斷／優化',
+        attachCtxBtn: '📎 附加為下一則訊息情境',
+        copySummaryBtn: '📋 複製摘要',
+        toastSent: '已將診斷摘要送回對話，將由 windows-pc-optimizer 協助處理！',
+        toastAttached: '已附加診斷摘要為下則訊息的情境膠囊！',
+        toastCopied: '已複製診斷摘要到剪貼簿！',
+        toastCopyFail: '無法自動寫入剪貼簿，請手動複製。',
+        toastLangSaved: '已切換為繁體中文並記憶偏好',
+        // Diagnostic Findings
+        f_cpu_throttling_t: '疑似 CPU 過熱或功耗降頻',
+        f_cpu_throttling_d: (d) => `${d.name} 在 ${d.loadPct}% 負載下目前僅 ${d.currentClockMHz} MHz（最高 ${d.maxClockMHz} MHz），建議檢查散熱、電源模式與風扇通風。`,
+        f_low_ram_t: '低記憶體機型（<= 8 GB RAM）',
+        f_low_ram_d: (d) => `總實體記憶體為 ${d.totalGB} GB（架構：${d.solderedStatus}），減少常駐背景程式與瀏覽器記憶體佔用可獲得最有感的流暢度提升。`,
+        f_pagefile_pressure_t: '虛擬記憶體提交超過實體 RAM（分頁檔壓力）',
+        f_pagefile_pressure_d: (d) => `已提交 ${d.virtualUsedGB} GB > 實體 ${d.totalGB} GB（Memory Compression：${d.memoryCompressionMB} MB）。這是記憶體吃緊訊號，切勿停用 Memory Compression。`,
+        f_smart_critical_t: '硬碟 SMART 嚴重警告',
+        f_smart_critical_d: (d) => `${d.name} 回報高磨損（${d.wearPct ?? 'N/A'}%）或未修正讀寫錯誤（讀 ${d.readErr ?? 0} / 寫 ${d.writeErr ?? 0}），請先備份重要資料！`,
+        f_smart_high_temp_t: '硬碟溫度偏高',
+        f_smart_high_temp_d: (d) => `${d.name} 目前溫度 ${d.temperatureC}°C（>= 65°C），請檢查筆電／機殼散熱。`,
+        f_smart_unknown_t: 'SSD SMART 狀態為 Unknown（未驗證健康）',
+        f_smart_unknown_d: (d) => `${d.name}（${d.busType || 'Unknown Bus'}）無法讀取 SMART 磨損與溫度計數器（常見於 Intel VMD/RAID 驅動或非管理員權限），系統不誤報為健康。`,
+        f_volume_critical_low_t: '磁碟空間嚴重不足（< 10%）',
+        f_volume_critical_low_d: (d) => `${d.drive} 僅剩 ${d.freeGB} GB（${d.freePct}%），可能嚴重影響 SSD 寫入效能與 Windows 更新。`,
+        f_volume_low_t: '磁碟剩餘空間偏低（< 15%）',
+        f_volume_low_d: (d) => `${d.drive} 剩餘 ${d.freeGB} GB（${d.freePct}%），建議檢視「儲存與快取佔用」分頁。`,
+        f_defender_unknown_t: '無法讀取 Windows Defender 狀態',
+        f_defender_unknown_d: () => 'Get-MpComputerStatus 無法回傳資料，請手動至 Windows 安全性確認防護狀態。',
+        f_defender_realtime_off_t: 'Windows Defender 即時防護已關閉',
+        f_defender_realtime_off_d: () => '請確認是否有刻意安裝其他第三方防毒軟體，否則建議立即開啟即時防護。',
+        f_defender_stale_sig_t: '防毒病毒碼已超過 7 天未更新',
+        f_defender_stale_sig_d: (d) => `目前病毒碼距今 ${d.signatureAgeDays} 天，建議先更新並執行快速掃描。`,
+        f_gpu_driver_old_t: '顯示卡驅動程式版本較舊',
+        f_gpu_driver_old_d: (d) => `${d.name} 驅動日期為 ${d.driverDate}（約 ${d.ageYears} 年前）；若有畫面卡頓或硬體加速異常可考慮更新官方純淨驅動。`,
+        f_high_uptime_t: '系統已連續運行超過 7 天',
+        f_high_uptime_d: (d) => `目前連續運行 ${d.uptimeDays} 天；因快速啟動「關機」會保留核心狀態，建議執行一次真正的 Windows「重新啟動」。`,
+      },
+      'en': {
+        appTitle: 'PC Health Dashboard',
+        readOnlyPill: '🔒 100% Read-Only Mode',
+        updatedPrefix: 'Updated',
+        headerAiBtn: '✨ AI Safe Optimize',
+        headerCopyBtn: '📋 Copy Summary',
+        tab_hardware: 'Hardware & Health',
+        tab_processes: 'Live Processes',
+        tab_storage: 'Storage & Caches',
+        tab_software: 'Software & Startup',
+        tab_handoff: 'AI Handoff',
+        refresh: 'Refresh',
+        refreshing: 'Scanning…',
+        loadingHardware: 'Collecting read-only hardware & health telemetry…',
+        loadingProcesses: 'Sampling live CPU & memory processes…',
+        loadingStorage: 'Scanning drives, AppData & caches safely (skipping ReparsePoints)…',
+        loadingSoftware: 'Auditing installed apps, startup items, services, tasks & shortcuts…',
+        errorPrefix: 'Scan failed: ',
+        retry: 'Retry',
+        noIssuesTitle: 'No Critical Hardware or Security Flags Detected',
+        noIssuesDesc: 'CPU, RAM, disk headroom, and Windows Defender look healthy (read-only view).',
+        kpiCpu: 'CPU Live Load',
+        kpiRam: 'Physical RAM Usage',
+        kpiDisk: 'Lowest Drive Free %',
+        kpiDefender: 'Windows Defender',
+        cardCpu: 'Processor & Throttling Check',
+        cardMemory: 'Memory, Compression & Pagefile Pressure',
+        cardVolumes: 'Logical Drives (C: / D:)',
+        cardSmart: 'Physical Disks & SMART Health',
+        cardGpu: 'GPU & Driver Age',
+        cardSecurity: 'Windows Defender & System Info',
+        coresThreads: 'Cores / Logical Threads',
+        clockNowMax: 'Current / Max Clock',
+        throttleStatus: 'Throttling Check',
+        throttleOk: 'Normal (No Throttling)',
+        throttleWarn: 'Thermal / Power Throttling Suspected',
+        ramPhysical: 'Physical RAM (Used / Total)',
+        ramFree: 'Free Physical RAM',
+        ramVirtual: 'Virtual Commit',
+        ramCompression: 'Memory Compression',
+        ramCompNote: 'Beneficial Windows feature that reduces disk paging; diagnostic pressure signal only — NEVER disable.',
+        ramPagefile: 'Pagefile (Current / Peak / Allocated)',
+        ramArch: 'Memory Architecture',
+        ramSoldered: 'Soldered (Non-Upgradeable)',
+        ramUpgradeable: 'Socketed (Upgradeable)',
+        ramHybrid: 'Hybrid (Soldered + Slot)',
+        ramUnknown: 'Unspecified',
+        ramModulesCount: 'Detected Channels / Modules',
+        slotsLabel: 'Slots',
+        diskName: 'Disk Model',
+        diskBus: 'Bus / Media',
+        diskSize: 'Capacity',
+        diskSmart: 'SMART Verification',
+        diskMetrics: 'Temp / Wear / Uncorrected Errors',
+        smartHealthy: 'Verified Healthy',
+        smartWarning: 'Elevated Temperature',
+        smartCritical: 'Critical (Wear or Errors)',
+        smartUnknown: 'Unknown (Not Verified)',
+        smartUnknownHint: 'SMART reliability counters are unreadable (common behind RAID/Intel VMD or non-admin shells); never falsely reported healthy.',
+        gpuModel: 'GPU',
+        gpuDriverVer: 'Driver Version',
+        gpuDriverDate: 'Driver Date',
+        yearsAgo: 'yrs ago',
+        defAntivirus: 'Antivirus Engine',
+        defRealtime: 'Real-Time Protection',
+        defSigAge: 'Signature Age',
+        defQuickScan: 'Last Quick Scan',
+        defFullScan: 'Last Full Scan',
+        enabled: 'Enabled',
+        disabled: 'Disabled',
+        unknown: 'Unknown',
+        days: 'days',
+        sysModel: 'Device Model',
+        sysOs: 'OS Build',
+        sysUptime: 'Uptime',
+        sysPower: 'Power Scheme',
+        freeOf: 'free of',
+        usedLabel: 'used',
+        autoRefresh: 'Auto-Refresh (3s)',
+        autoPausedHint: '(auto-pauses when leaving tab)',
+        totalProcs: 'Total Running Processes',
+        topMemTitle: 'Top Memory Processes',
+        topCpuTitle: 'Top CPU Processes',
+        colProcess: 'Process',
+        colInstances: 'Count',
+        colMemory: 'Memory',
+        colRamShare: 'RAM %',
+        colCpuPct: 'Live CPU %',
+        colCpuSec: 'Cumulative CPU (s)',
+        cpuFallbackNote: 'PerfCounter unavailable; showing cumulative CPU seconds instead.',
+        reparseSafeBadge: '🛡️ ReparsePoint Loop Protection Active',
+        partialScanNotice: 'Timeout guard reached on a very large directory; showing partial results to stay responsive.',
+        scanTime: 'Elapsed',
+        secUnit: 's',
+        hl_user_temp: 'User Temp (Tier 1 Rebuildable)',
+        hl_c_temp: 'C:\\Temp (Tier 1)',
+        hl_recycle_bin: 'Recycle Bin (Tier 2 Confirm First)',
+        hl_wu_download: 'Windows Update Download Cache (Tier 1)',
+        hl_downloads: 'Downloads Folder (Tier 2)',
+        cardHighlights: 'Key Temp, Downloads & Recycle Bin Summary',
+        cardCaches: 'Browser / Electron / IDE Rebuildable Caches',
+        noLargeCaches: 'No known rebuildable caches above 5 MB detected.',
+        cardAppDataLocal: 'AppData\\Local Top 15 Folders',
+        cardAppDataRoaming: 'AppData\\Roaming Top 15 Folders',
+        cardUserProfile: 'User Profile Top Folders',
+        cardDriveFolders: 'Fixed Drive Top Folders',
+        cardDownloads: 'Downloads Large Files & Installers (>=15 MB or Installer)',
+        cloudProtected: '☁️ Cloud / ReparsePoint (Skipped Safely)',
+        installerBadge: 'Installer',
+        noData: 'No items found',
+        swSub_apps: 'Installed Apps',
+        swSub_startup: 'Startup Entries',
+        swSub_services: 'Non-System Services',
+        swSub_tasks: 'Non-MS Scheduled Tasks',
+        swSub_shortcuts: 'Broken Links & .url',
+        swFilterAll: 'All',
+        swFilterWin32: 'Win32 Desktop',
+        swFilterStore: 'Store / AppX',
+        swSearchPlaceholder: 'Search app name or publisher…',
+        sortSize: 'Sort by Size (Largest)',
+        sortName: 'Sort by Name (A→Z)',
+        sortDate: 'Sort by Install Date (Newest)',
+        colAppName: 'Application',
+        colPublisher: 'Publisher',
+        colVersion: 'Version',
+        colSize: 'Est. Size',
+        colInstallDate: 'Installed',
+        colType: 'Kind',
+        colSource: 'Source',
+        colCommand: 'Command / Path',
+        colServiceState: 'State / StartMode',
+        colTaskPath: 'Task Path / Name',
+        colTarget: 'Target',
+        brokenLnk: 'BROKEN .LNK',
+        urlLink: '.URL LINK',
+        handoffTitle: 'Hand Off to windows-pc-optimizer for Safe Remediation',
+        handoffDesc: 'This dashboard is strictly 100% read-only. Select any detected items below and send a structured summary back to the chat for windows-pc-optimizer to handle with its 3-tier approval gate and backups.',
+        handoffMode: 'Requested Workflow Mode',
+        modeQuick: 'Quick Mode (Selected items only)',
+        modeFull: 'Full Audit Mode (All 5 phases)',
+        selectAll: 'Select All',
+        selectNone: 'Clear',
+        scanMissingTabs: 'Tabs not scanned yet:',
+        scanNow: 'Scan Now',
+        handoffPreview: 'Structured Diagnostic Summary for AI (editable before sending)',
+        sendToAiBtn: '✨ Send to AI (windows-pc-optimizer)',
+        attachCtxBtn: '📎 Attach to Next Message Context',
+        copySummaryBtn: '📋 Copy Summary',
+        toastSent: 'Diagnostic summary sent to chat for windows-pc-optimizer!',
+        toastAttached: 'Attached diagnostic summary to your next message context!',
+        toastCopied: 'Diagnostic summary copied to clipboard!',
+        toastCopyFail: 'Clipboard access blocked; please copy manually.',
+        toastLangSaved: 'Switched to English and saved preference',
+        // Diagnostic Findings
+        f_cpu_throttling_t: 'CPU Thermal / Power Throttling Suspected',
+        f_cpu_throttling_d: (d) => `${d.name} is running at ${d.currentClockMHz} MHz (max ${d.maxClockMHz} MHz) under ${d.loadPct}% load. Check thermals, ventilation, and power mode.`,
+        f_low_ram_t: 'Low-RAM System (<= 8 GB)',
+        f_low_ram_d: (d) => `Total physical RAM is ${d.totalGB} GB (${d.solderedStatus}). Trimming background apps and heavy tabs yields the biggest responsiveness boost.`,
+        f_pagefile_pressure_t: 'Committed Memory Exceeds Physical RAM (Pagefile Pressure)',
+        f_pagefile_pressure_d: (d) => `Virtual commit ${d.virtualUsedGB} GB > physical ${d.totalGB} GB (Memory Compression: ${d.memoryCompressionMB} MB). Signal of RAM pressure — never disable Memory Compression.`,
+        f_smart_critical_t: 'CRITICAL Disk SMART Alert',
+        f_smart_critical_d: (d) => `${d.name} reports high wear (${d.wearPct ?? 'N/A'}%) or uncorrected errors (R:${d.readErr ?? 0} / W:${d.writeErr ?? 0}). Back up data immediately!`,
+        f_smart_high_temp_t: 'Elevated Disk Temperature',
+        f_smart_high_temp_d: (d) => `${d.name} is at ${d.temperatureC}°C (>= 65°C). Check airflow and cooling.`,
+        f_smart_unknown_t: 'SSD SMART Status is Unknown (Not Verified Healthy)',
+        f_smart_unknown_d: (d) => `${d.name} (${d.busType || 'Unknown Bus'}) did not expose SMART wear/temp counters (common on Intel VMD/RAID or non-admin shells). Not falsely reported healthy.`,
+        f_volume_critical_low_t: 'Critically Low Disk Space (< 10%)',
+        f_volume_critical_low_d: (d) => `${d.drive} has only ${d.freeGB} GB free (${d.freePct}%), risking SSD slowdown and failed Windows updates.`,
+        f_volume_low_t: 'Low Disk Free Space (< 15%)',
+        f_volume_low_d: (d) => `${d.drive} has ${d.freeGB} GB free (${d.freePct}%). Inspect the Storage & Caches tab.`,
+        f_defender_unknown_t: 'Windows Defender Status Unavailable',
+        f_defender_unknown_d: () => 'Get-MpComputerStatus returned no data. Verify protection manually in Windows Security.',
+        f_defender_realtime_off_t: 'Windows Defender Real-Time Protection is OFF',
+        f_defender_realtime_off_d: () => 'Confirm whether an intentional third-party antivirus is active; otherwise re-enable Real-Time Protection.',
+        f_defender_stale_sig_t: 'Antivirus Signatures Older Than 7 Days',
+        f_defender_stale_sig_d: (d) => `Signatures are ${d.signatureAgeDays} days old. Update definitions and run a quick scan.`,
+        f_gpu_driver_old_t: 'Older GPU Driver Detected',
+        f_gpu_driver_old_d: (d) => `${d.name} driver is dated ${d.driverDate} (~${d.ageYears} yrs ago). Consider a clean official update if experiencing UI stutter or acceleration bugs.`,
+        f_high_uptime_t: 'System Uptime Exceeds 7 Days',
+        f_high_uptime_d: (d) => `Running for ${d.uptimeDays} days. Because Fast Startup Shutdown preserves kernel state, a genuine Windows Restart is recommended.`,
+      },
+    };
+
+    const state = {
+      lang: 'zh-Hant',
+      activeTab: 'hardware',
+      capabilities: { message: false, updateModelContext: false },
+      receivedInitialResult: false,
+      hardware: null,
+      processes: null,
+      storage: null,
+      software: null,
+      loading: { hardware: false, processes: false, storage: false, software: false },
+      errors: { hardware: null, processes: null, storage: null, software: null },
+      autoRefresh: false,
+      autoRefreshTimer: null,
+      swSubTab: 'apps',
+      swKindFilter: 'all',
+      swSearch: '',
+      swSort: 'size',
+      handoffMode: 'quick',
+      handoffSelected: {},
+      handoffCustomText: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function t(key) {
+      const pack = I18N[state.lang] || I18N['zh-Hant'];
+      return pack[key] !== undefined ? pack[key] : key;
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtSizeMB(mb) {
+      if (mb == null || isNaN(mb)) return '—';
+      const n = Number(mb);
+      if (n >= 1024) return `${(n / 1024).toFixed(2)} GB`;
+      return `${n.toFixed(1)} MB`;
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleTimeString(state.lang === 'en' ? 'en-US' : 'zh-TW', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function hasAiBridge() {
+      return Boolean(state.capabilities.message || state.capabilities.updateModelContext);
+    }
+
+    // =========================================================================
+    // Auto-Refresh Lifecycle (Tab 2 only; auto-pauses when leaving Tab 2)
+    // =========================================================================
+    function syncAutoRefreshTimer() {
+      if (state.autoRefreshTimer) {
+        clearInterval(state.autoRefreshTimer);
+        state.autoRefreshTimer = null;
+      }
+      if (state.autoRefresh && state.activeTab === 'processes') {
+        state.autoRefreshTimer = setInterval(() => {
+          if (state.activeTab === 'processes' && !state.loading.processes) {
+            fetchTab('processes', true);
+          }
+        }, 3000);
+      }
+    }
+
+    // =========================================================================
+    // Server Tool Invocations (App-Only Tools)
+    // =========================================================================
+    let app = null;
+
+    async function fetchTab(tab, silent = false) {
+      const toolMap = {
+        hardware: 'get_hardware_overview',
+        processes: 'get_process_monitor',
+        storage: 'get_storage_audit',
+        software: 'get_software_and_background',
+      };
+      const toolName = toolMap[tab];
+      if (!toolName || !app) return;
+
+      if (!silent) {
+        state.loading[tab] = true;
+        state.errors[tab] = null;
+        renderActivePanel();
+      } else {
+        state.loading[tab] = true;
+      }
+
+      try {
+        const res = await app.callServerTool({ name: toolName, arguments: {} });
+        if (res?.isError) {
+          throw new Error(res?.content?.[0]?.text || 'Unknown server error');
+        }
+        const sc = res?.structuredContent;
+        if (tab === 'hardware') {
+          state.hardware = sc?.hardware || sc;
+          if (sc?.uiPrefs?.lang && !state.receivedInitialResult) {
+            state.lang = sc.uiPrefs.lang;
+          }
+        } else {
+          state[tab] = sc;
+        }
+        state.errors[tab] = null;
+        if (state.activeTab === 'handoff') {
+          state.handoffCustomText = null;
+        }
+      } catch (err) {
+        state.errors[tab] = err?.message || String(err);
+      } finally {
+        state.loading[tab] = false;
+        renderChrome();
+        renderActivePanel();
+      }
+    }
+
+    async function setLanguage(newLang) {
+      if (newLang !== 'zh-Hant' && newLang !== 'en') return;
+      if (state.lang === newLang) return;
+      state.lang = newLang;
+      state.handoffCustomText = null;
+      document.documentElement.lang = newLang;
+      renderAll();
+      showToast(t('toastLangSaved'));
+      if (app) {
+        try {
+          await app.callServerTool({
+            name: 'save_ui_prefs',
+            arguments: { lang: newLang },
+          });
+        } catch {
+          // Non-fatal if preview or disconnected
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      if (tab === 'handoff' && !hasAiBridge()) {
+        tab = 'hardware';
+      }
+      state.activeTab = tab;
+      syncAutoRefreshTimer();
+      renderChrome();
+      renderActivePanel();
+
+      if (['hardware', 'processes', 'storage', 'software'].includes(tab)) {
+        if (!state[tab] && !state.loading[tab]) {
+          fetchTab(tab);
+        }
+      }
+    }
+
+    // =========================================================================
+    // Handoff Candidate Items & Bilingual Prompt Builder
+    // =========================================================================
+    function buildHandoffItems() {
+      const items = [];
+      const hw = state.hardware;
+      if (hw?.findings?.length) {
+        for (const f of hw.findings) {
+          const title = t(`f_${f.id}_t`);
+          const descFn = t(`f_${f.id}_d`);
+          const desc = typeof descFn === 'function' ? descFn(f.data || {}) : '';
+          items.push({
+            key: `hw:${f.id}:${f.data?.name || f.data?.drive || ''}`,
+            severity: f.severity,
+            tab: 'hardware',
+            title,
+            desc,
+          });
+        }
+      }
+
+      const pr = state.processes;
+      if (pr?.topMemory?.length) {
+        const top3 = pr.topMemory.slice(0, 3).map((p) => `${p.name} (${fmtSizeMB(p.memoryMB)}, ×${p.instances})`).join(', ');
+        items.push({
+          key: 'proc:top_mem',
+          severity: (pr.snapshot?.ramUsedPct || 0) >= 85 ? 'warning' : 'info',
+          tab: 'processes',
+          title: state.lang === 'en' ? `High Memory Processes (RAM ${pr.snapshot?.ramUsedPct}%)` : `高記憶體消耗程序（目前 RAM ${pr.snapshot?.ramUsedPct}%）`,
+          desc: `Top 3: ${top3}`,
+        });
+      }
+
+      const st = state.storage;
+      if (st) {
+        const tempBytes = (st.highlights || [])
+          .filter((h) => h.tier === 1)
+          .reduce((a, b) => a + (b.sizeBytes || 0), 0);
+        const cacheBytes = (st.rebuildableCaches || []).reduce((a, b) => a + (b.sizeBytes || 0), 0);
+        if (tempBytes + cacheBytes >= 100 * 1024 * 1024) {
+          const totMB = (tempBytes + cacheBytes) / (1024 * 1024);
+          items.push({
+            key: 'st:tier1_caches',
+            severity: totMB >= 2048 ? 'warning' : 'info',
+            tab: 'storage',
+            title: state.lang === 'en' ? `Rebuildable Temp & App Caches (${fmtSizeMB(totMB)})` : `可安全重建的暫存與應用程式快取（約 ${fmtSizeMB(totMB)}）`,
+            desc: (st.rebuildableCaches || []).slice(0, 4).map((c) => `${c.app}: ${fmtSizeMB(c.sizeMB)}`).join(' · ') || 'Temp / WindowsUpdate',
+          });
+        }
+        const rb = (st.highlights || []).find((h) => h.id === 'recycle_bin');
+        if (rb && rb.sizeMB >= 100) {
+          items.push({
+            key: 'st:recycle_bin',
+            severity: 'info',
+            tab: 'storage',
+            title: state.lang === 'en' ? `Recycle Bin (${fmtSizeMB(rb.sizeMB)}) — Tier 2` : `資源回收筒（${fmtSizeMB(rb.sizeMB)}，Tier 2 需先確認）`,
+            desc: state.lang === 'en' ? 'Requires explicit user confirmation before emptying.' : '清空前需由使用者明確確認。',
+          });
+        }
+        const installers = (st.downloadFiles || []).filter((f) => f.isInstaller);
+        if (installers.length > 0) {
+          const sumMB = installers.reduce((a, b) => a + (b.sizeMB || 0), 0);
+          items.push({
+            key: 'st:installers',
+            severity: 'info',
+            tab: 'storage',
+            title: state.lang === 'en' ? `${installers.length} Installers in Downloads (${fmtSizeMB(sumMB)}) — Tier 2` : `Downloads 內有 ${installers.length} 個安裝檔（${fmtSizeMB(sumMB)}，Tier 2）`,
+            desc: installers.slice(0, 4).map((f) => `${f.name} (${fmtSizeMB(f.sizeMB)})`).join(', '),
+          });
+        }
+      }
+
+      const sw = state.software;
+      if (sw) {
+        const cnt = sw.counts || {};
+        if ((cnt.brokenLinks || 0) + (cnt.urlLinks || 0) > 0) {
+          items.push({
+            key: 'sw:shortcuts',
+            severity: 'warning',
+            tab: 'software',
+            title: state.lang === 'en'
+              ? `Broken Shortcuts (${cnt.brokenLinks || 0}) & .url Links (${cnt.urlLinks || 0})`
+              : `開始功能表／桌面失效捷徑（${cnt.brokenLinks || 0}）與 .url 連結（${cnt.urlLinks || 0}）`,
+            desc: (sw.shortcuts || []).slice(0, 4).map((s) => s.name).join(', '),
+          });
+        }
+        if ((cnt.startupEntries || 0) >= 6 || (cnt.scheduledTasks || 0) >= 8) {
+          items.push({
+            key: 'sw:startup_tasks',
+            severity: 'info',
+            tab: 'software',
+            title: state.lang === 'en'
+              ? `Startup Entries (${cnt.startupEntries}) & Non-MS Scheduled Tasks (${cnt.scheduledTasks})`
+              : `開機啟動項（${cnt.startupEntries} 項）與非微軟排程工作（${cnt.scheduledTasks} 項）`,
+            desc: (sw.startupEntries || []).slice(0, 5).map((s) => s.name).join(', '),
+          });
+        }
+      }
+
+      // Default select warnings/critical or all on first see
+      for (const it of items) {
+        if (state.handoffSelected[it.key] === undefined) {
+          state.handoffSelected[it.key] = true;
+        }
+      }
+      return items;
+    }
+
+    function generateDiagnosticSummaryText(selectedOnly = true) {
+      const isEn = state.lang === 'en';
+      const hw = state.hardware;
+      const sys = hw?.system || {};
+      const mem = hw?.memory || {};
+      const cpus = hw?.cpus || [];
+      const vols = hw?.volumes || [];
+      const disks = hw?.physicalDisks || [];
+      const def = hw?.defender || {};
+
+      const lines = [];
+      if (isEn) {
+        lines.push(`Please use the windows-pc-optimizer skill (${state.handoffMode === 'full' ? 'Full Audit Mode' : 'Quick Mode'}) to review these read-only diagnostics from PC Dashboard and propose a safe, 3-tier approval plan (with backups, Never-Touch guardrails, and ReparsePoint safety):`);
+        lines.push('');
+        lines.push('### System Snapshot (Read-Only)');
+        if (hw) {
+          lines.push(`- Device / OS: ${sys.manufacturer || ''} ${sys.model || ''} | ${sys.osCaption || ''} (Build ${sys.buildNumber || ''}, Uptime ${sys.uptimeDays ?? 'N/A'}d)`);
+          if (cpus[0]) lines.push(`- CPU: ${cpus[0].name} (${cpus[0].currentClockMHz}/${cpus[0].maxClockMHz} MHz, Load ${cpus[0].loadPct ?? 'N/A'}%)`);
+          lines.push(`- RAM: ${mem.usedGB}/${mem.totalGB} GB (${mem.usedPct}%), Arch: ${mem.solderedStatus}, Memory Compression: ${mem.memoryCompressionMB} MB, Virtual Commit: ${mem.virtualUsedGB}/${mem.virtualTotalGB} GB`);
+          lines.push(`- Drives: ${vols.map((v) => `${v.deviceId} ${v.freeGB}/${v.sizeGB} GB free (${v.freePct}%)`).join(', ') || 'N/A'}`);
+          lines.push(`- Disks / SMART: ${disks.map((d) => `${d.friendlyName} [${d.busType}, SMART=${d.smartStatus}]`).join(', ') || 'N/A'}`);
+          lines.push(`- Windows Defender: ${def.available ? `RT=${def.realTimeProtectionEnabled ? 'ON' : 'OFF'}, SigAge=${def.signatureAgeDays}d` : 'Unknown'}`);
+        }
+      } else {
+        lines.push(`請搭配 windows-pc-optimizer skill（${state.handoffMode === 'full' ? 'Full Audit Mode 完整五階段檢查' : 'Quick Mode 針對勾選項目'}），依據以下「電腦儀表板」唯讀診斷結果，提供安全的根因分析與三層核准優化建議（務必遵守不主動刪除、登錄檔先備份、Never-Touch 系統核心與 ReparsePoint 防護規則）：`);
+        lines.push('');
+        lines.push('### 本機硬體與健康摘要（唯讀）');
+        if (hw) {
+          lines.push(`- 裝置／系統：${sys.manufacturer || ''} ${sys.model || ''}｜${sys.osCaption || ''}（Build ${sys.buildNumber || ''}，連續開機 ${sys.uptimeDays ?? 'N/A'} 天）`);
+          if (cpus[0]) lines.push(`- CPU：${cpus[0].name}（${cpus[0].currentClockMHz}/${cpus[0].maxClockMHz} MHz，負載 ${cpus[0].loadPct ?? 'N/A'}%）`);
+          lines.push(`- RAM：已用 ${mem.usedGB}/${mem.totalGB} GB（${mem.usedPct}%）｜架構：${mem.solderedStatus}｜Memory Compression：${mem.memoryCompressionMB} MB｜虛擬提交：${mem.virtualUsedGB}/${mem.virtualTotalGB} GB`);
+          lines.push(`- 磁碟空間：${vols.map((v) => `${v.deviceId} 可用 ${v.freeGB}/${v.sizeGB} GB (${v.freePct}%)`).join('、') || 'N/A'}`);
+          lines.push(`- 實體硬碟／SMART：${disks.map((d) => `${d.friendlyName} [${d.busType}, SMART=${d.smartStatus}]`).join('、') || 'N/A'}`);
+          lines.push(`- Windows Defender：${def.available ? `即時防護=${def.realTimeProtectionEnabled ? '開啟' : '關閉'}，病毒碼 ${def.signatureAgeDays} 天` : 'Unknown'}`);
+        }
+      }
+
+      const items = buildHandoffItems();
+      const chosen = selectedOnly ? items.filter((it) => state.handoffSelected[it.key]) : items;
+      if (chosen.length > 0) {
+        lines.push('');
+        lines.push(isEn ? '### Flagged Findings to Review' : '### 勾選的重點診斷項目');
+        for (const it of chosen) {
+          lines.push(`- [${it.severity.toUpperCase()}] ${it.title}${it.desc ? ` — ${it.desc}` : ''}`);
+        }
+      }
+      return lines.join('\n');
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(t('toastCopied'));
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(t('toastCopied'));
+        } catch {
+          showToast(t('toastCopyFail'));
+        }
+      }
+    }
+
+    // =========================================================================
+    // Render Chrome (Header + Tabs)
+    // =========================================================================
+    function renderChrome() {
+      $('appTitle').textContent = t('appTitle');
+      $('readOnlyPill').textContent = t('readOnlyPill');
+
+      const sys = state.hardware?.system;
+      $('hostSubtitle').textContent = sys?.model
+        ? `${sys.manufacturer || ''} ${sys.model}`.trim()
+        : 'Windows 11';
+
+      const activeTs = state[state.activeTab]?.collectedAt || state.hardware?.collectedAt;
+      $('lastUpdated').textContent = activeTs ? `· ${t('updatedPrefix')} ${fmtTime(activeTs)}` : '';
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === state.lang);
+      });
+
+      const aiBtn = $('headerAiBtn');
+      const copyBtn = $('headerCopyBtn');
+      if (hasAiBridge()) {
+        aiBtn.textContent = t('headerAiBtn');
+        aiBtn.classList.remove('hidden');
+        copyBtn.classList.add('hidden');
+      } else {
+        aiBtn.classList.add('hidden');
+        copyBtn.textContent = t('headerCopyBtn');
+        copyBtn.classList.remove('hidden');
+      }
+
+      const tabs = [
+        { id: 'hardware', badge: state.hardware?.findings?.length || 0 },
+        { id: 'processes', badge: state.processes?.snapshot?.totalProcesses || null },
+        { id: 'storage', badge: state.storage?.volumes?.length || null },
+        { id: 'software', badge: state.software ? ((state.software.counts?.win32Apps || 0) + (state.software.counts?.storeApps || 0)) : null },
+      ];
+      if (hasAiBridge()) {
+        tabs.push({ id: 'handoff', badge: buildHandoffItems().length || null });
+      }
+
+      $('mainTabs').innerHTML = tabs
+        .map((tb) => {
+          const active = state.activeTab === tb.id ? 'active' : '';
+          const badgeHtml = tb.badge != null && tb.badge > 0 ? `<span class="tab-badge num">${tb.badge}</span>` : '';
+          return `<button type="button" class="tab-btn ${active}" data-tab="${tb.id}" role="tab" aria-selected="${active ? 'true' : 'false'}">${esc(t('tab_' + tb.id))}${badgeHtml}</button>`;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // Tab 1: Hardware & Health Overview
+    // =========================================================================
+    function renderHardwareTab() {
+      if (state.loading.hardware && !state.hardware) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingHardware'))}</div></div></div>`;
+      }
+      if (state.errors.hardware && !state.hardware) {
+        return `<div class="card"><div class="alert alert-critical"><div class="alert-body"><div class="alert-title">${esc(t('errorPrefix'))}${esc(state.errors.hardware)}</div></div><button type="button" class="btn btn-sm" data-action="refresh-hardware">${esc(t('retry'))}</button></div></div>`;
+      }
+      const hw = state.hardware;
+      if (!hw) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingHardware'))}</div></div></div>`;
+      }
+
+      const cpu = (hw.cpus || [])[0] || {};
+      const mem = hw.memory || {};
+      const vols = hw.volumes || [];
+      const disks = hw.physicalDisks || [];
+      const gpus = hw.gpus || [];
+      const def = hw.defender || {};
+      const sys = hw.system || {};
+      const findings = hw.findings || [];
+
+      const minFreeVol = vols.length ? vols.reduce((a, b) => (a.freePct < b.freePct ? a : b)) : null;
+      const ramArchLabel =
+        mem.solderedStatus === 'soldered'
+          ? t('ramSoldered')
+          : mem.solderedStatus === 'upgradeable'
+          ? t('ramUpgradeable')
+          : mem.solderedStatus === 'hybrid'
+          ? t('ramHybrid')
+          : t('ramUnknown');
+      const ramArchClass =
+        mem.solderedStatus === 'soldered' ? 'pill-warn' : mem.solderedStatus === 'upgradeable' ? 'pill-ok' : 'pill-muted';
+
+      const defPill = !def.available
+        ? `<span class="pill pill-muted">${esc(t('unknown'))}</span>`
+        : def.realTimeProtectionEnabled
+        ? `<span class="pill pill-ok">${esc(t('enabled'))}</span>`
+        : `<span class="pill pill-danger">${esc(t('disabled'))}</span>`;
+
+      const alertsHtml =
+        findings.length === 0
+          ? `<div class="alerts"><div class="alert alert-ok"><div class="alert-body"><div class="alert-title">✓ ${esc(t('noIssuesTitle'))}</div><div class="alert-desc">${esc(t('noIssuesDesc'))}</div></div></div></div>`
+          : `<div class="alerts">${findings
+              .map((f) => {
+                const cls = f.severity === 'critical' ? 'alert-critical' : f.severity === 'warning' ? 'alert-warning' : 'alert-info';
+                const icon = f.severity === 'critical' ? '⛔' : f.severity === 'warning' ? '⚠️' : 'ℹ️';
+                const descFn = t(`f_${f.id}_d`);
+                const desc = typeof descFn === 'function' ? descFn(f.data || {}) : '';
+                return `<div class="alert ${cls}"><div>${icon}</div><div class="alert-body"><div class="alert-title">${esc(t(`f_${f.id}_t`))}</div><div class="alert-desc">${esc(desc)}</div></div></div>`;
+              })
+              .join('')}</div>`;
+
+      const clockPct = cpu.maxClockMHz > 0 ? Math.min(100, Math.round((cpu.currentClockMHz / cpu.maxClockMHz) * 100)) : 0;
+      const ramBarCls = (mem.usedPct || 0) >= 88 ? 'danger' : (mem.usedPct || 0) >= 75 ? 'warn' : 'ok';
+
+      const volumesHtml = vols.length
+        ? vols
+            .map((v) => {
+              const cls = v.freePct < 10 ? 'danger' : v.freePct < 15 ? 'warn' : 'ok';
+              return `
+                <div class="hbar-item">
+                  <div class="hbar-top">
+                    <span class="hbar-name"><span class="mono">${esc(v.deviceId)}</span> ${esc(v.volumeName || '')} <span class="pill pill-muted">${esc(v.fileSystem || '')}</span></span>
+                    <span class="num">${v.freeGB} GB ${esc(t('freeOf'))} ${v.sizeGB} GB (<strong>${v.freePct}%</strong>)</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(100, v.usedPct)}%"></div></div>
+                </div>`;
+            })
+            .join('')
+        : `<div class="kpi-sub">${esc(t('noData'))}</div>`;
+
+      const smartRowsHtml = disks.length
+        ? disks
+            .map((d) => {
+              let badge = `<span class="pill pill-muted">${esc(t('smartUnknown'))}</span>`;
+              if (d.smartStatus === 'healthy') badge = `<span class="pill pill-ok">${esc(t('smartHealthy'))}</span>`;
+              else if (d.smartStatus === 'warning') badge = `<span class="pill pill-warn">${esc(t('smartWarning'))}</span>`;
+              else if (d.smartStatus === 'critical') badge = `<span class="pill pill-danger">${esc(t('smartCritical'))}</span>`;
+              const metrics =
+                d.smartStatus === 'unknown'
+                  ? `<span style="color:var(--text-tertiary)">N/A</span>`
+                  : `<span class="mono">${d.temperatureC != null ? d.temperatureC + '°C' : '—'} / ${d.wearPct != null ? d.wearPct + '%' : '—'} / R:${d.readErrorsUncorrected ?? '—'} W:${d.writeErrorsUncorrected ?? '—'}</span>`;
+              return `
+                <tr>
+                  <td><strong>${esc(d.friendlyName)}</strong><div style="font-size:11px;color:var(--text-tertiary)">OS: ${esc(d.osHealthStatus || '—')}</div></td>
+                  <td>${esc(d.mediaType || '—')} · ${esc(d.busType || '—')}</td>
+                  <td class="td-right mono">${d.sizeGB} GB</td>
+                  <td>${badge}</td>
+                  <td>${metrics}</td>
+                </tr>`;
+            })
+            .join('')
+        : `<tr><td colspan="5">${esc(t('noData'))}</td></tr>`;
+
+      const hasUnknownSmart = disks.some((d) => d.smartStatus === 'unknown');
+
+      const gpuHtml = gpus.length
+        ? gpus
+            .map((g) => {
+              const ageBadge =
+                g.ageYears != null
+                  ? `<span class="pill ${g.ageYears >= 1.5 ? 'pill-warn' : 'pill-ok'}">${g.ageYears} ${esc(t('yearsAgo'))}</span>`
+                  : `<span class="pill pill-muted">${esc(t('unknown'))}</span>`;
+              return `
+                <div class="kv-list" style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border-secondary);">
+                  <div class="kv-row"><span class="kv-key">${esc(t('gpuModel'))}</span><span class="kv-val">${esc(g.name)}</span></div>
+                  <div class="kv-row"><span class="kv-key">${esc(t('gpuDriverVer'))}</span><span class="kv-val mono">${esc(g.driverVersion || '—')}</span></div>
+                  <div class="kv-row"><span class="kv-key">${esc(t('gpuDriverDate'))}</span><span class="kv-val">${esc(g.driverDate || t('unknown'))} ${ageBadge}</span></div>
+                </div>`;
+            })
+            .join('')
+        : `<div class="kpi-sub">${esc(t('noData'))}</div>`;
+
+      const pfHtml = (mem.pagefiles || []).length
+        ? (mem.pagefiles || [])
+            .map((p) => `${p.currentMB} / ${p.peakMB} / ${p.allocatedMB} MB`)
+            .join(' · ')
+        : '—';
+
+      return `
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <span class="pill pill-info">${esc(sys.osCaption || 'Windows 11')} (Build ${esc(sys.buildNumber || '—')})</span>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-sm" data-action="refresh-hardware" ${state.loading.hardware ? 'disabled' : ''}>
+              ↻ ${esc(state.loading.hardware ? t('refreshing') : t('refresh'))}
+            </button>
+          </div>
+        </div>
+
+        ${alertsHtml}
+
+        <section class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">${esc(t('kpiCpu'))}</div>
+            <div class="kpi-value num">${cpu.loadPct != null ? cpu.loadPct + '%' : '—'}</div>
+            <div class="kpi-sub mono">${cpu.currentClockMHz || 0} / ${cpu.maxClockMHz || 0} MHz</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">${esc(t('kpiRam'))}</div>
+            <div class="kpi-value num">${mem.usedPct ?? 0}%</div>
+            <div class="kpi-sub">${mem.usedGB ?? 0} / ${mem.totalGB ?? 0} GB · <span class="pill ${ramArchClass}">${esc(ramArchLabel)}</span></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">${esc(t('kpiDisk'))}</div>
+            <div class="kpi-value num">${minFreeVol ? minFreeVol.freePct + '%' : '—'}</div>
+            <div class="kpi-sub">${minFreeVol ? `${esc(minFreeVol.deviceId)} ${minFreeVol.freeGB} GB ${esc(t('freeOf'))} ${minFreeVol.sizeGB} GB` : '—'}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">${esc(t('kpiDefender'))}</div>
+            <div class="kpi-value" style="margin-top:2px">${defPill}</div>
+            <div class="kpi-sub">${def.available ? `${esc(t('defSigAge'))}: ${def.signatureAgeDays ?? '—'} ${esc(t('days'))}` : esc(t('unknown'))}</div>
+          </div>
+        </section>
+
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">⚡ ${esc(t('cardCpu'))}</h2>
+              <span class="pill ${cpu.throttlingSuspected ? 'pill-warn' : 'pill-ok'}">${esc(cpu.throttlingSuspected ? t('throttleWarn') : t('throttleOk'))}</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-key">CPU</span><span class="kv-val">${esc(cpu.name || '—')}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('coresThreads'))}</span><span class="kv-val mono">${cpu.cores || '—'}C / ${cpu.logicalProcessors || '—'}T</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('clockNowMax'))}</span><span class="kv-val mono">${cpu.currentClockMHz || 0} / ${cpu.maxClockMHz || 0} MHz (${clockPct}%)</span></div>
+            </div>
+            <div class="bar-track" style="margin-top:10px"><div class="bar-fill ${cpu.throttlingSuspected ? 'warn' : ''}" style="width:${clockPct}%"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">🧠 ${esc(t('cardMemory'))}</h2>
+              <span class="pill ${ramArchClass}">${esc(ramArchLabel)}</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-key">${esc(t('ramPhysical'))}</span><span class="kv-val mono">${mem.usedGB} / ${mem.totalGB} GB (${mem.usedPct}%)</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('ramFree'))}</span><span class="kv-val mono">${mem.freeGB} GB</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('ramVirtual'))}</span><span class="kv-val mono">${mem.virtualUsedGB} / ${mem.virtualTotalGB} GB ${mem.commitPct != null ? `(${mem.commitPct}%)` : ''}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('ramCompression'))}</span><span class="kv-val mono">${fmtSizeMB(mem.memoryCompressionMB)}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('ramPagefile'))}</span><span class="kv-val mono">${esc(pfHtml)}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('ramModulesCount'))}</span><span class="kv-val mono">${mem.populatedSlots || 0}${mem.totalSlots ? ` / ${mem.totalSlots} ${esc(t('slotsLabel'))}` : ''}</span></div>
+            </div>
+            <div class="bar-track" style="margin-top:10px"><div class="bar-fill ${ramBarCls}" style="width:${Math.min(100, mem.usedPct || 0)}%"></div></div>
+            <div class="note-box">💡 ${esc(t('ramCompNote'))}</div>
+          </div>
+        </section>
+
+        <section class="card card-gap">
+          <div class="card-head"><h2 class="card-title">💾 ${esc(t('cardVolumes'))}</h2></div>
+          <div class="hbar-list">${volumesHtml}</div>
+        </section>
+
+        <section class="card card-gap">
+          <div class="card-head"><h2 class="card-title">🩺 ${esc(t('cardSmart'))}</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${esc(t('diskName'))}</th>
+                  <th>${esc(t('diskBus'))}</th>
+                  <th class="td-right">${esc(t('diskSize'))}</th>
+                  <th>${esc(t('diskSmart'))}</th>
+                  <th>${esc(t('diskMetrics'))}</th>
+                </tr>
+              </thead>
+              <tbody>${smartRowsHtml}</tbody>
+            </table>
+          </div>
+          ${hasUnknownSmart ? `<div class="note-box">⚠️ ${esc(t('smartUnknownHint'))}</div>` : ''}
+        </section>
+
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">🎮 ${esc(t('cardGpu'))}</h2></div>
+            ${gpuHtml}
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">🛡️ ${esc(t('cardSecurity'))}</h2></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-key">${esc(t('defAntivirus'))}</span><span class="kv-val">${def.available ? (def.antivirusEnabled ? esc(t('enabled')) : esc(t('disabled'))) : esc(t('unknown'))}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('defRealtime'))}</span><span class="kv-val">${defPill}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('defSigAge'))}</span><span class="kv-val mono">${def.available && def.signatureAgeDays != null ? `${def.signatureAgeDays} ${esc(t('days'))}` : esc(t('unknown'))}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('defQuickScan'))}</span><span class="kv-val mono">${def.available && def.quickScanAgeDays != null ? `${def.quickScanAgeDays} ${esc(t('days'))}` : esc(t('unknown'))}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('sysModel'))}</span><span class="kv-val">${esc(`${sys.manufacturer || ''} ${sys.model || ''}`.trim() || '—')}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('sysUptime'))}</span><span class="kv-val mono">${sys.uptimeDays != null ? `${sys.uptimeDays} ${esc(t('days'))}` : '—'}</span></div>
+              <div class="kv-row"><span class="kv-key">${esc(t('sysPower'))}</span><span class="kv-val">${esc(sys.powerScheme || '—')}</span></div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // Tab 2: Live Process Resource Monitor
+    // =========================================================================
+    function renderProcessesTab() {
+      if (state.loading.processes && !state.processes) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingProcesses'))}</div></div></div>`;
+      }
+      if (state.errors.processes && !state.processes) {
+        return `<div class="card"><div class="alert alert-critical"><div class="alert-body"><div class="alert-title">${esc(t('errorPrefix'))}${esc(state.errors.processes)}</div></div><button type="button" class="btn btn-sm" data-action="refresh-processes">${esc(t('retry'))}</button></div></div>`;
+      }
+      const pr = state.processes;
+      if (!pr) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingProcesses'))}</div></div></div>`;
+      }
+
+      const snap = pr.snapshot || {};
+      const topMem = pr.topMemory || [];
+      const topCpu = pr.topCpu || [];
+      const maxMem = topMem.length ? Math.max(...topMem.map((x) => x.memoryMB || 0), 1) : 1;
+      const isLiveCpu = snap.cpuMetricMode === 'live_pct';
+      const maxCpuVal = topCpu.length
+        ? Math.max(...topCpu.map((x) => (isLiveCpu ? x.cpuPct || 0 : x.cpuSeconds || 0)), 1)
+        : 1;
+
+      return `
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <label class="switch-label">
+              <input type="checkbox" id="autoRefreshChk" ${state.autoRefresh ? 'checked' : ''} />
+              <span>${esc(t('autoRefresh'))}</span>
+              <span style="font-weight:400;color:var(--text-tertiary)">${esc(t('autoPausedHint'))}</span>
+            </label>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-sm" data-action="refresh-processes" ${state.loading.processes ? 'disabled' : ''}>
+              ↻ ${esc(state.loading.processes ? t('refreshing') : t('refresh'))}
+            </button>
+          </div>
+        </div>
+
+        <section class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">${esc(t('kpiCpu'))}</div>
+            <div class="kpi-value num">${snap.cpuLoadPct != null ? snap.cpuLoadPct + '%' : '—'}</div>
+            <div class="kpi-sub">${snap.logicalCores || '—'} threads</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">${esc(t('kpiRam'))}</div>
+            <div class="kpi-value num">${snap.ramUsedPct ?? 0}%</div>
+            <div class="kpi-sub mono">${snap.ramUsedGB} / ${snap.ramTotalGB} GB</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">${esc(t('ramCompression'))}</div>
+            <div class="kpi-value num">${fmtSizeMB(snap.memoryCompressionMB)}</div>
+            <div class="kpi-sub">${esc(t('ramFree'))}: ${snap.ramFreeGB} GB</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">${esc(t('totalProcs'))}</div>
+            <div class="kpi-value num">${snap.totalProcesses ?? 0}</div>
+            <div class="kpi-sub">${fmtTime(pr.collectedAt)}</div>
+          </div>
+        </section>
+
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">📊 ${esc(t('topMemTitle'))}</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>${esc(t('colProcess'))}</th>
+                    <th class="td-right">${esc(t('colInstances'))}</th>
+                    <th class="td-right">${esc(t('colMemory'))}</th>
+                    <th class="td-right">${esc(t('colRamShare'))}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${topMem
+                    .map((p) => {
+                      const pctW = Math.max(3, Math.round((p.memoryMB / maxMem) * 100));
+                      return `
+                        <tr>
+                          <td>
+                            <div style="font-weight:600">${esc(p.name)}</div>
+                            <div class="bar-track" style="height:4px;margin-top:4px"><div class="bar-fill purple" style="width:${pctW}%"></div></div>
+                          </td>
+                          <td class="td-right mono">×${p.instances}</td>
+                          <td class="td-right mono">${fmtSizeMB(p.memoryMB)}</td>
+                          <td class="td-right mono">${p.memoryPct}%</td>
+                        </tr>`;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">🔥 ${esc(t('topCpuTitle'))}</h2></div>
+            ${!isLiveCpu ? `<div class="note-box" style="margin-top:0;margin-bottom:8px">ℹ️ ${esc(t('cpuFallbackNote'))}</div>` : ''}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>${esc(t('colProcess'))}</th>
+                    <th class="td-right">${esc(t('colInstances'))}</th>
+                    <th class="td-right">${esc(isLiveCpu ? t('colCpuPct') : t('colCpuSec'))}</th>
+                    <th class="td-right">${esc(t('colMemory'))}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${topCpu
+                    .map((p) => {
+                      const val = isLiveCpu ? p.cpuPct || 0 : p.cpuSeconds || 0;
+                      const pctW = Math.max(2, Math.round((val / maxCpuVal) * 100));
+                      return `
+                        <tr>
+                          <td>
+                            <div style="font-weight:600">${esc(p.name)}</div>
+                            <div class="bar-track" style="height:4px;margin-top:4px"><div class="bar-fill ${val >= 25 && isLiveCpu ? 'warn' : ''}" style="width:${pctW}%"></div></div>
+                          </td>
+                          <td class="td-right mono">×${p.instances}</td>
+                          <td class="td-right mono">${isLiveCpu ? val.toFixed(1) + '%' : val.toFixed(1) + 's'}</td>
+                          <td class="td-right mono">${fmtSizeMB(p.memoryMB)}</td>
+                        </tr>`;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // Tab 3: Storage & Cache Usage
+    // =========================================================================
+    function renderFolderBars(list, barClass = '') {
+      if (!list || !list.length) return `<div class="kpi-sub">${esc(t('noData'))}</div>`;
+      const maxB = Math.max(...list.map((x) => x.sizeBytes || 0), 1);
+      return `<div class="hbar-list">${list
+        .map((f) => {
+          const w = f.isReparsePoint ? 0 : Math.max(2, Math.round(((f.sizeBytes || 0) / maxB) * 100));
+          const badge = f.isReparsePoint || f.isCloudSync
+            ? `<span class="pill pill-info">${esc(t('cloudProtected'))}</span>`
+            : '';
+          return `
+            <div class="hbar-item">
+              <div class="hbar-top">
+                <span class="hbar-name" title="${esc(f.path)}">${esc(f.name)} ${badge}</span>
+                <span class="mono">${f.isReparsePoint ? '—' : fmtSizeMB(f.sizeMB)}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill ${barClass}" style="width:${w}%"></div></div>
+            </div>`;
+        })
+        .join('')}</div>`;
+    }
+
+    function renderStorageTab() {
+      if (state.loading.storage && !state.storage) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingStorage'))}</div></div></div>`;
+      }
+      if (state.errors.storage && !state.storage) {
+        return `<div class="card"><div class="alert alert-critical"><div class="alert-body"><div class="alert-title">${esc(t('errorPrefix'))}${esc(state.errors.storage)}</div></div><button type="button" class="btn btn-sm" data-action="refresh-storage">${esc(t('retry'))}</button></div></div>`;
+      }
+      const st = state.storage;
+      if (!st) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingStorage'))}</div></div></div>`;
+      }
+
+      const highlightsHtml = (st.highlights || [])
+        .map((h) => {
+          const tierPill = h.tier === 1 ? '<span class="pill pill-ok">Tier 1</span>' : '<span class="pill pill-warn">Tier 2</span>';
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+                <span class="kpi-label" style="margin:0">${esc(t('hl_' + h.id))}</span>
+                ${tierPill}
+              </div>
+              <div class="kpi-value num">${fmtSizeMB(h.sizeMB)}</div>
+              <div class="td-path" title="${esc(h.path)}" style="margin-top:4px">${esc(h.path)}</div>
+            </div>`;
+        })
+        .join('');
+
+      const caches = st.rebuildableCaches || [];
+      const maxCacheB = caches.length ? Math.max(...caches.map((c) => c.sizeBytes || 0), 1) : 1;
+      const cachesHtml = caches.length
+        ? `<div class="hbar-list">${caches
+            .map((c) => {
+              const w = Math.max(3, Math.round(((c.sizeBytes || 0) / maxCacheB) * 100));
+              return `
+                <div class="hbar-item">
+                  <div class="hbar-top">
+                    <span class="hbar-name">${esc(c.app)} <span class="pill pill-ok">Tier 1</span></span>
+                    <span class="mono">${fmtSizeMB(c.sizeMB)}</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill ok" style="width:${w}%"></div></div>
+                </div>`;
+            })
+            .join('')}</div>`
+        : `<div class="kpi-sub">${esc(t('noLargeCaches'))}</div>`;
+
+      const drivesHtml = (st.driveFolders || [])
+        .map(
+          (df) => `
+            <div class="card">
+              <div class="card-head"><h2 class="card-title">📁 ${esc(df.drive)}\\ ${esc(t('cardDriveFolders'))}</h2></div>
+              ${renderFolderBars(df.folders, 'purple')}
+            </div>`
+        )
+        .join('');
+
+      const dlFiles = st.downloadFiles || [];
+
+      return `
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <span class="pill pill-ok">${esc(t('reparseSafeBadge'))}</span>
+            <span class="pill pill-muted mono">${esc(t('scanTime'))}: ${st.elapsedSeconds} ${esc(t('secUnit'))}</span>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-sm" data-action="refresh-storage" ${state.loading.storage ? 'disabled' : ''}>
+              ↻ ${esc(state.loading.storage ? t('refreshing') : t('refresh'))}
+            </button>
+          </div>
+        </div>
+
+        ${st.partialScan ? `<div class="alerts"><div class="alert alert-info"><div>⏱️</div><div class="alert-body"><div class="alert-desc">${esc(t('partialScanNotice'))}</div></div></div></div>` : ''}
+
+        <section class="grid-3">${highlightsHtml}</section>
+
+        <section class="card card-gap">
+          <div class="card-head"><h2 class="card-title">🧹 ${esc(t('cardCaches'))}</h2></div>
+          ${cachesHtml}
+        </section>
+
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">📦 ${esc(t('cardAppDataLocal'))}</h2></div>
+            ${renderFolderBars(st.appDataLocal)}
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">📦 ${esc(t('cardAppDataRoaming'))}</h2></div>
+            ${renderFolderBars(st.appDataRoaming, 'warn')}
+          </div>
+        </section>
+
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">👤 ${esc(t('cardUserProfile'))}</h2></div>
+            ${renderFolderBars(st.userProfileFolders)}
+          </div>
+          ${drivesHtml}
+        </section>
+
+        <section class="card card-gap">
+          <div class="card-head"><h2 class="card-title">⬇️ ${esc(t('cardDownloads'))}</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${esc(t('colAppName'))}</th>
+                  <th>${esc(t('colType'))}</th>
+                  <th class="td-right">${esc(t('colSize'))}</th>
+                  <th class="td-right">${esc(t('colInstallDate'))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  dlFiles.length
+                    ? dlFiles
+                        .map(
+                          (f) => `
+                          <tr>
+                            <td><strong>${esc(f.name)}</strong> ${f.isInstaller ? `<span class="pill pill-warn">${esc(t('installerBadge'))}</span>` : ''}</td>
+                            <td class="mono">${esc(f.extension)}</td>
+                            <td class="td-right mono">${fmtSizeMB(f.sizeMB)}</td>
+                            <td class="td-right mono">${esc(f.modified)}</td>
+                          </tr>`
+                        )
+                        .join('')
+                    : `<tr><td colspan="4">${esc(t('noData'))}</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // Tab 4: Software & Background Services
+    // =========================================================================
+    function renderSoftwareTab() {
+      if (state.loading.software && !state.software) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingSoftware'))}</div></div></div>`;
+      }
+      if (state.errors.software && !state.software) {
+        return `<div class="card"><div class="alert alert-critical"><div class="alert-body"><div class="alert-title">${esc(t('errorPrefix'))}${esc(state.errors.software)}</div></div><button type="button" class="btn btn-sm" data-action="refresh-software">${esc(t('retry'))}</button></div></div>`;
+      }
+      const sw = state.software;
+      if (!sw) {
+        return `<div class="card"><div class="loading-box"><div class="spinner"></div><div>${esc(t('loadingSoftware'))}</div></div></div>`;
+      }
+
+      const cnt = sw.counts || {};
+      const subTabs = [
+        { id: 'apps', count: (cnt.win32Apps || 0) + (cnt.storeApps || 0) },
+        { id: 'startup', count: cnt.startupEntries || 0 },
+        { id: 'services', count: cnt.services || 0 },
+        { id: 'tasks', count: cnt.scheduledTasks || 0 },
+        { id: 'shortcuts', count: (cnt.brokenLinks || 0) + (cnt.urlLinks || 0) },
+      ];
+
+      let bodyHtml = '';
+      if (state.swSubTab === 'apps') {
+        let apps = [];
+        if (state.swKindFilter === 'all' || state.swKindFilter === 'win32') {
+          apps = apps.concat(sw.win32Apps || []);
+        }
+        if (state.swKindFilter === 'all' || state.swKindFilter === 'store') {
+          apps = apps.concat(sw.storeApps || []);
+        }
+        const q = state.swSearch.trim().toLowerCase();
+        if (q) {
+          apps = apps.filter(
+            (a) =>
+              (a.name || '').toLowerCase().includes(q) ||
+              (a.publisher || '').toLowerCase().includes(q)
+          );
+        }
+        if (state.swSort === 'size') {
+          apps.sort((a, b) => (b.sizeMB ?? -1) - (a.sizeMB ?? -1));
+        } else if (state.swSort === 'name') {
+          apps.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        } else if (state.swSort === 'date') {
+          apps.sort((a, b) => (b.installDate || '').localeCompare(a.installDate || ''));
+        }
+
+        bodyHtml = `
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button type="button" class="btn btn-sm ${state.swKindFilter === 'all' ? 'btn-primary' : ''}" data-sw-kind="all">${esc(t('swFilterAll'))} (${(cnt.win32Apps || 0) + (cnt.storeApps || 0)})</button>
+              <button type="button" class="btn btn-sm ${state.swKindFilter === 'win32' ? 'btn-primary' : ''}" data-sw-kind="win32">${esc(t('swFilterWin32'))} (${cnt.win32Apps || 0})</button>
+              <button type="button" class="btn btn-sm ${state.swKindFilter === 'store' ? 'btn-primary' : ''}" data-sw-kind="store">${esc(t('swFilterStore'))} (${cnt.storeApps || 0})</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" class="input" id="swSearchInput" value="${esc(state.swSearch)}" placeholder="${esc(t('swSearchPlaceholder'))}" />
+              <select class="select" id="swSortSelect">
+                <option value="size" ${state.swSort === 'size' ? 'selected' : ''}>${esc(t('sortSize'))}</option>
+                <option value="name" ${state.swSort === 'name' ? 'selected' : ''}>${esc(t('sortName'))}</option>
+                <option value="date" ${state.swSort === 'date' ? 'selected' : ''}>${esc(t('sortDate'))}</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${esc(t('colAppName'))}</th>
+                  <th>${esc(t('colPublisher'))}</th>
+                  <th>${esc(t('colType'))}</th>
+                  <th class="td-right">${esc(t('colSize'))}</th>
+                  <th class="td-right">${esc(t('colInstallDate'))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  apps.length
+                    ? apps
+                        .slice(0, 200)
+                        .map(
+                          (a) => `
+                          <tr>
+                            <td><strong>${esc(a.name)}</strong> ${a.version ? `<span style="font-size:11px;color:var(--text-tertiary)">v${esc(a.version)}</span>` : ''}</td>
+                            <td style="color:var(--text-secondary)">${esc(a.publisher || '—')}</td>
+                            <td><span class="pill ${a.kind === 'store' ? 'pill-info' : 'pill-muted'}">${esc(a.scope || a.kind)}</span></td>
+                            <td class="td-right mono">${a.sizeMB != null ? fmtSizeMB(a.sizeMB) : '—'}</td>
+                            <td class="td-right mono">${esc(a.installDate || '—')}</td>
+                          </tr>`
+                        )
+                        .join('')
+                    : `<tr><td colspan="5">${esc(t('noData'))}</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.swSubTab === 'startup') {
+        const list = sw.startupEntries || [];
+        bodyHtml = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>${esc(t('colAppName'))}</th><th>${esc(t('colSource'))}</th><th>${esc(t('colCommand'))}</th></tr>
+              </thead>
+              <tbody>
+                ${
+                  list.length
+                    ? list
+                        .map(
+                          (s) => `
+                          <tr>
+                            <td><strong>${esc(s.name)}</strong></td>
+                            <td><span class="pill pill-info">${esc(s.source)}</span></td>
+                            <td class="td-path" title="${esc(s.command)}">${esc(s.command)}</td>
+                          </tr>`
+                        )
+                        .join('')
+                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>`;
+      } else if (state.swSubTab === 'services') {
+        const list = sw.services || [];
+        bodyHtml = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>${esc(t('colAppName'))}</th><th>${esc(t('colServiceState'))}</th><th>${esc(t('colCommand'))}</th></tr>
+              </thead>
+              <tbody>
+                ${
+                  list.length
+                    ? list
+                        .map(
+                          (s) => `
+                          <tr>
+                            <td><strong>${esc(s.displayName)}</strong><div class="mono" style="font-size:11px;color:var(--text-tertiary)">${esc(s.name)}</div></td>
+                            <td><span class="pill ${s.state === 'Running' ? 'pill-ok' : 'pill-muted'}">${esc(s.state)}</span> <span class="pill pill-muted">${esc(s.startMode)}</span></td>
+                            <td class="td-path" title="${esc(s.pathName)}">${esc(s.pathName)}</td>
+                          </tr>`
+                        )
+                        .join('')
+                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>`;
+      } else if (state.swSubTab === 'tasks') {
+        const list = sw.scheduledTasks || [];
+        bodyHtml = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>${esc(t('colTaskPath'))}</th><th>${esc(t('colServiceState'))}</th><th>${esc(t('colCommand'))}</th></tr>
+              </thead>
+              <tbody>
+                ${
+                  list.length
+                    ? list
+                        .map(
+                          (tk) => `
+                          <tr>
+                            <td><strong>${esc(tk.taskName)}</strong><div class="mono" style="font-size:11px;color:var(--text-tertiary)">${esc(tk.taskPath)}</div></td>
+                            <td><span class="pill pill-info">${esc(tk.state)}</span></td>
+                            <td class="td-path" title="${esc(tk.action)}">${esc(tk.action || '—')}</td>
+                          </tr>`
+                        )
+                        .join('')
+                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>`;
+      } else if (state.swSubTab === 'shortcuts') {
+        const list = sw.shortcuts || [];
+        bodyHtml = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>${esc(t('colType'))}</th><th>${esc(t('colAppName'))}</th><th>${esc(t('colTarget'))}</th></tr>
+              </thead>
+              <tbody>
+                ${
+                  list.length
+                    ? list
+                        .map(
+                          (sc) => `
+                          <tr>
+                            <td><span class="pill ${sc.type === 'broken_lnk' ? 'pill-danger' : 'pill-warn'}">${esc(sc.type === 'broken_lnk' ? t('brokenLnk') : t('urlLink'))}</span></td>
+                            <td><strong>${esc(sc.name)}</strong><div class="td-path" title="${esc(sc.path)}">${esc(sc.path)}</div></td>
+                            <td class="td-path" title="${esc(sc.target)}">${esc(sc.target || '—')}</td>
+                          </tr>`
+                        )
+                        .join('')
+                    : `<tr><td colspan="3">${esc(t('noData'))}</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      return `
+        <div class="toolbar">
+          <div class="subtabs" style="margin:0">
+            ${subTabs
+              .map(
+                (st) =>
+                  `<button type="button" class="subtab ${state.swSubTab === st.id ? 'active' : ''}" data-sw-sub="${st.id}">${esc(t('swSub_' + st.id))} <span class="num">(${st.count})</span></button>`
+              )
+              .join('')}
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-sm" data-action="refresh-software" ${state.loading.software ? 'disabled' : ''}>
+              ↻ ${esc(state.loading.software ? t('refreshing') : t('refresh'))}
+            </button>
+          </div>
+        </div>
+        <section class="card">${bodyHtml}</section>
+      `;
+    }
+
+    // =========================================================================
+    // Tab 5: AI Handoff (aux_pane only — hidden in global mode)
+    // =========================================================================
+    function renderHandoffTab() {
+      const items = buildHandoffItems();
+      const missingTabs = ['processes', 'storage', 'software'].filter((tb) => !state[tb]);
+      const summaryText = state.handoffCustomText !== null ? state.handoffCustomText : generateDiagnosticSummaryText(true);
+
+      return `
+        <section class="card card-gap">
+          <div class="card-head"><h2 class="card-title">✨ ${esc(t('handoffTitle'))}</h2></div>
+          <p style="margin:0 0 12px;color:var(--text-secondary)">${esc(t('handoffDesc'))}</p>
+
+          ${
+            missingTabs.length
+              ? `<div class="note-box" style="margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                  <span>${esc(t('scanMissingTabs'))}</span>
+                  ${missingTabs
+                    .map(
+                      (tb) =>
+                        `<button type="button" class="btn btn-sm" data-action="scan-tab-${tb}" ${state.loading[tb] ? 'disabled' : ''}>${esc(t('tab_' + tb))} · ${esc(state.loading[tb] ? t('refreshing') : t('scanNow'))}</button>`
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+
+          <div class="toolbar" style="margin-bottom:10px">
+            <div class="toolbar-left">
+              <span style="font-weight:600;color:var(--text-secondary)">${esc(t('handoffMode'))}:</span>
+              <button type="button" class="btn btn-sm ${state.handoffMode === 'quick' ? 'btn-primary' : ''}" data-handoff-mode="quick">${esc(t('modeQuick'))}</button>
+              <button type="button" class="btn btn-sm ${state.handoffMode === 'full' ? 'btn-primary' : ''}" data-handoff-mode="full">${esc(t('modeFull'))}</button>
+            </div>
+            <div class="toolbar-right">
+              <button type="button" class="btn btn-sm" data-action="handoff-select-all">${esc(t('selectAll'))}</button>
+              <button type="button" class="btn btn-sm" data-action="handoff-select-none">${esc(t('selectNone'))}</button>
+            </div>
+          </div>
+
+          <div class="check-list" style="margin-bottom:14px">
+            ${
+              items.length
+                ? items
+                    .map((it) => {
+                      const pillCls = it.severity === 'critical' ? 'pill-danger' : it.severity === 'warning' ? 'pill-warn' : 'pill-info';
+                      return `
+                        <label class="check-item">
+                          <input type="checkbox" data-handoff-key="${esc(it.key)}" ${state.handoffSelected[it.key] ? 'checked' : ''} />
+                          <div style="flex:1;min-width:0">
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                              <span class="pill ${pillCls}">${esc(it.severity.toUpperCase())}</span>
+                              <strong>${esc(it.title)}</strong>
+                            </div>
+                            ${it.desc ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">${esc(it.desc)}</div>` : ''}
+                          </div>
+                        </label>`;
+                    })
+                    .join('')
+                : `<div class="note-box">${esc(t('noIssuesTitle'))}</div>`
+            }
+          </div>
+
+          <div style="margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text-secondary)">${esc(t('handoffPreview'))}</div>
+          <textarea class="preview-box" id="handoffTextarea">${esc(summaryText)}</textarea>
+
+          <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+            <div class="toolbar-left">
+              ${state.capabilities.message ? `<button type="button" class="btn btn-primary" data-action="handoff-send">${esc(t('sendToAiBtn'))}</button>` : ''}
+              ${state.capabilities.updateModelContext ? `<button type="button" class="btn" data-action="handoff-attach">${esc(t('attachCtxBtn'))}</button>` : ''}
+            </div>
+            <div class="toolbar-right">
+              <button type="button" class="btn btn-sm" data-action="handoff-copy">${esc(t('copySummaryBtn'))}</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderActivePanel() {
+      const root = $('panelRoot');
+      if (state.activeTab === 'hardware') root.innerHTML = renderHardwareTab();
+      else if (state.activeTab === 'processes') root.innerHTML = renderProcessesTab();
+      else if (state.activeTab === 'storage') root.innerHTML = renderStorageTab();
+      else if (state.activeTab === 'software') root.innerHTML = renderSoftwareTab();
+      else if (state.activeTab === 'handoff') root.innerHTML = renderHandoffTab();
+    }
+
+    function renderAll() {
+      renderChrome();
+      renderActivePanel();
+    }
+
+    // =========================================================================
+    // Event Delegation (Strict CSP: zero inline event handlers)
+    // =========================================================================
+    document.addEventListener('click', async (e) => {
+      const langBtn = e.target.closest('.lang-btn');
+      if (langBtn) {
+        setLanguage(langBtn.dataset.lang);
+        return;
+      }
+
+      const tabBtn = e.target.closest('.tab-btn');
+      if (tabBtn) {
+        switchTab(tabBtn.dataset.tab);
+        return;
+      }
+
+      const swSub = e.target.closest('[data-sw-sub]');
+      if (swSub) {
+        state.swSubTab = swSub.dataset.swSub;
+        renderActivePanel();
+        return;
+      }
+
+      const swKind = e.target.closest('[data-sw-kind]');
+      if (swKind) {
+        state.swKindFilter = swKind.dataset.swKind;
+        renderActivePanel();
+        return;
+      }
+
+      const hMode = e.target.closest('[data-handoff-mode]');
+      if (hMode) {
+        state.handoffMode = hMode.dataset.handoffMode;
+        state.handoffCustomText = null;
+        renderActivePanel();
+        return;
+      }
+
+      if (e.target.closest('#headerAiBtn')) {
+        switchTab('handoff');
+        return;
+      }
+
+      if (e.target.closest('#headerCopyBtn')) {
+        copyTextToClipboard(generateDiagnosticSummaryText(false));
+        return;
+      }
+
+      const actEl = e.target.closest('[data-action]');
+      if (!actEl) return;
+      const act = actEl.dataset.action;
+
+      if (act === 'refresh-hardware') fetchTab('hardware');
+      else if (act === 'refresh-processes') fetchTab('processes');
+      else if (act === 'refresh-storage') fetchTab('storage');
+      else if (act === 'refresh-software') fetchTab('software');
+      else if (act.startsWith('scan-tab-')) {
+        const targetTab = act.replace('scan-tab-', '');
+        fetchTab(targetTab);
+      } else if (act === 'handoff-select-all') {
+        buildHandoffItems().forEach((it) => { state.handoffSelected[it.key] = true; });
+        state.handoffCustomText = null;
+        renderActivePanel();
+      } else if (act === 'handoff-select-none') {
+        buildHandoffItems().forEach((it) => { state.handoffSelected[it.key] = false; });
+        state.handoffCustomText = null;
+        renderActivePanel();
+      } else if (act === 'handoff-copy') {
+        const ta = $('handoffTextarea');
+        copyTextToClipboard(ta ? ta.value : generateDiagnosticSummaryText(true));
+      } else if (act === 'handoff-send' && app && state.capabilities.message) {
+        const ta = $('handoffTextarea');
+        const text = ta ? ta.value : generateDiagnosticSummaryText(true);
+        try {
+          await app.sendMessage({ role: 'user', content: [{ type: 'text', text }] });
+          showToast(t('toastSent'));
+        } catch (err) {
+          showToast(`${t('errorPrefix')}${err?.message || err}`);
+        }
+      } else if (act === 'handoff-attach' && app && state.capabilities.updateModelContext) {
+        const ta = $('handoffTextarea');
+        const text = ta ? ta.value : generateDiagnosticSummaryText(true);
+        try {
+          await app.updateModelContext({ content: [{ type: 'text', text }] });
+          showToast(t('toastAttached'));
+        } catch (err) {
+          showToast(`${t('errorPrefix')}${err?.message || err}`);
+        }
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'autoRefreshChk') {
+        state.autoRefresh = Boolean(e.target.checked);
+        syncAutoRefreshTimer();
+        return;
+      }
+      if (e.target.id === 'swSortSelect') {
+        state.swSort = e.target.value;
+        renderActivePanel();
+        return;
+      }
+      if (e.target.dataset.handoffKey) {
+        state.handoffSelected[e.target.dataset.handoffKey] = Boolean(e.target.checked);
+        state.handoffCustomText = null;
+        renderActivePanel();
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'swSearchInput') {
+        state.swSearch = e.target.value || '';
+        const pos = e.target.selectionStart;
+        renderActivePanel();
+        const inp = $('swSearchInput');
+        if (inp) {
+          inp.focus();
+          if (pos != null) inp.setSelectionRange(pos, pos);
+        }
+        return;
+      }
+      if (e.target.id === 'handoffTextarea') {
+        state.handoffCustomText = e.target.value;
+      }
+    });
+
+    // =========================================================================
+    // Host Theme & MCP App SDK Bootstrap
+    // =========================================================================
+    function applyHostContext(ctx) {
+      if (!ctx) return;
+      if (ctx.theme) {
+        if (applyDocumentTheme) applyDocumentTheme(ctx.theme);
+        document.documentElement.dataset.theme = ctx.theme;
+      }
+      if (ctx.styles?.variables && applyHostStyleVariables) {
+        applyHostStyleVariables(ctx.styles.variables);
+      }
+      if (ctx.styles?.css?.fonts && applyHostFonts) {
+        applyHostFonts(ctx.styles.css.fonts);
+      }
+    }
+
+    function updateCapabilitiesFromHost() {
+      const caps = app?.getHostCapabilities?.() || {};
+      state.capabilities = {
+        message: Boolean(caps.message),
+        updateModelContext: Boolean(caps.updateModelContext),
+      };
+      if (state.activeTab === 'handoff' && !hasAiBridge()) {
+        state.activeTab = 'hardware';
+      }
+    }
+
+    app = new App({ name: 'Windows 11 電腦儀表板', version: '1.0.0' }, {});
+
+    // Register ALL handlers BEFORE connect()
+    app.ontoolinput = ({ arguments: args }) => {
+      if (args?.lang === 'zh-Hant' || args?.lang === 'en') {
+        state.lang = args.lang;
+      }
+      if (args?.tab) {
+        state.activeTab = args.tab;
+      }
+      state.loading.hardware = true;
+      renderAll();
+    };
+
+    app.ontoolresult = (result) => {
+      state.receivedInitialResult = true;
+      state.loading.hardware = false;
+      if (result?.isError) {
+        state.errors.hardware = result?.content?.[0]?.text || 'Tool error';
+        renderAll();
+        return;
+      }
+      const sc = result?.structuredContent;
+      if (sc) {
+        if (sc.uiPrefs?.lang === 'zh-Hant' || sc.uiPrefs?.lang === 'en') {
+          state.lang = sc.uiPrefs.lang;
+          document.documentElement.lang = state.lang;
+        }
+        if (sc.hardware) {
+          state.hardware = sc.hardware;
+        }
+        if (sc.initialTab && !(sc.initialTab === 'handoff' && !hasAiBridge())) {
+          state.activeTab = sc.initialTab;
+        }
+        renderAll();
+        if (['processes', 'storage', 'software'].includes(state.activeTab) && !state[state.activeTab]) {
+          fetchTab(state.activeTab);
+        }
+      } else {
+        fetchTab('hardware');
+      }
+    };
+
+    app.ontoolcancelled = () => {
+      state.loading.hardware = false;
+      renderAll();
+    };
+
+    app.onhostcontextchanged = (ctx) => applyHostContext(ctx);
+
+    renderAll();
+    await app.connect();
+    applyHostContext(app.getHostContext());
+    updateCapabilitiesFromHost();
+    renderAll();
+
+    // Fallback: if host opened the view without pushing an initial tool result within 700ms
+    setTimeout(() => {
+      if (!state.receivedInitialResult && !state.hardware && !state.loading.hardware) {
+        fetchTab('hardware');
+      }
+    }, 700);
+  </script>
+</body>
+</html>
