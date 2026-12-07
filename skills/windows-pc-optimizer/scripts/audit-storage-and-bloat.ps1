@@ -4,6 +4,7 @@
     broken or promotional Start Menu shortcuts, scheduled tasks, and cloud ReparsePoint mounts.
 .DESCRIPTION
     Strictly read-only script for Phase 2 of the windows-pc-optimizer Agent Skill.
+    Uses a ReparsePoint-safe directory walker to avoid Windows junction loops and cloud downloads.
     Makes ZERO changes to files, registry keys, services, or apps.
 #>
 [CmdletBinding()]
@@ -13,21 +14,49 @@ param(
 
 $ErrorActionPreference = 'SilentlyContinue'
 
+function Get-SafeFolderBytes {
+    param([string]$LiteralPath)
+    if (-not (Test-Path -LiteralPath $LiteralPath)) { return [int64]0 }
+    $total = [int64]0
+    $stack = New-Object System.Collections.Generic.Stack[System.IO.DirectoryInfo]
+    try {
+        $rootInfo = New-Object System.IO.DirectoryInfo($LiteralPath)
+        if ($rootInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { return [int64]0 }
+        $stack.Push($rootInfo)
+    } catch { return [int64]0 }
+
+    while ($stack.Count -gt 0) {
+        $dir = $stack.Pop()
+        try {
+            foreach ($f in $dir.EnumerateFiles()) {
+                $total += $f.Length
+            }
+            foreach ($sub in $dir.EnumerateDirectories()) {
+                if (-not ($sub.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                    $stack.Push($sub)
+                }
+            }
+        } catch {
+            # Skip access-denied subdirectories safely
+        }
+    }
+    return $total
+}
+
 function Get-FolderSizeGB {
     param([string]$LiteralPath)
-    if (-not (Test-Path -LiteralPath $LiteralPath)) { return 0 }
-    $sum = (Get-ChildItem -LiteralPath $LiteralPath -Recurse -File -Force | Measure-Object Length -Sum).Sum
-    if (-not $sum) { return 0 }
-    return [math]::Round($sum / 1GB, 2)
+    $bytes = Get-SafeFolderBytes -LiteralPath $LiteralPath
+    return [math]::Round($bytes / 1GB, 2)
 }
 
 function Get-TopSubFolders {
     param([string]$LiteralPath, [int]$Limit = 12)
     if (-not (Test-Path -LiteralPath $LiteralPath)) { return }
     Get-ChildItem -LiteralPath $LiteralPath -Directory -Force | ForEach-Object {
+        $isReparse = [bool]($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
         [PSCustomObject]@{
             Folder  = $_.Name
-            Size_GB = Get-FolderSizeGB -LiteralPath $_.FullName
+            Size_GB = if ($isReparse) { 0 } else { Get-FolderSizeGB -LiteralPath $_.FullName }
         }
     } | Sort-Object Size_GB -Descending | Select-Object -First $Limit | Format-Table -AutoSize
 }
@@ -72,7 +101,7 @@ Get-TopSubFolders -LiteralPath $env:APPDATA -Limit $TopCount
 Write-Output "=== 5. TEMP, RECYCLE BIN & COMMON CACHE SUMMARY ==="
 Write-Output ("AppData\Local\Temp         : {0} GB" -f (Get-FolderSizeGB -LiteralPath "$env:LOCALAPPDATA\Temp"))
 Write-Output ("C:\Temp                    : {0} GB" -f (Get-FolderSizeGB -LiteralPath "C:\Temp"))
-Write-Output ("C:\`$Recycle.Bin           : {0} GB" -f (Get-FolderSizeGB -LiteralPath 'C:\$Recycle.Bin'))
+Write-Output ("C:\`$Recycle.Bin (Tier 2!) : {0} GB" -f (Get-FolderSizeGB -LiteralPath 'C:\$Recycle.Bin'))
 Write-Output ("WindowsUpdate Download     : {0} GB" -f (Get-FolderSizeGB -LiteralPath 'C:\Windows\SoftwareDistribution\Download'))
 Write-Output ("Downloads                  : {0} GB" -f (Get-FolderSizeGB -LiteralPath "$env:USERPROFILE\Downloads"))
 Write-Output ("VS Code cpptools cache     : {0} GB" -f (Get-FolderSizeGB -LiteralPath "$env:LOCALAPPDATA\Microsoft\vscode-cpptools"))

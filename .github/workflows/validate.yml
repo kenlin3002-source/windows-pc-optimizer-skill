@@ -1,0 +1,72 @@
+name: Validate Skill & Read-Only Scripts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate SKILL.md frontmatter, length, and relative links
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $skillDir = "skills/windows-pc-optimizer"
+          $skillMd  = Join-Path $skillDir "SKILL.md"
+          if (-not (Test-Path -LiteralPath $skillMd)) { throw "Missing SKILL.md" }
+
+          $lines = Get-Content -LiteralPath $skillMd -Encoding UTF8
+          $raw   = Get-Content -LiteralPath $skillMd -Raw -Encoding UTF8
+          Write-Host "SKILL.md line count: $($lines.Count)"
+          if ($lines.Count -gt 300) { throw "SKILL.md exceeds 300-line progressive-disclosure budget ($($lines.Count) lines)" }
+
+          if ($raw -notmatch '(?s)^---\r?\n(.+?)\r?\n---') { throw "Missing YAML frontmatter" }
+          $fm = $Matches[1]
+          if ($fm -notmatch 'name:\s*([a-z0-9][a-z0-9-]{0,62}[a-z0-9])') { throw "Invalid Agent Skill name field" }
+          if ($fm -notmatch 'description:') { throw "Missing description field" }
+
+          $links = [regex]::Matches($raw, '\(\./([^)]+)\)')
+          foreach ($m in $links) {
+            $rel  = $m.Groups[1].Value
+            $full = Join-Path $skillDir $rel
+            if (-not (Test-Path -LiteralPath $full)) { throw "Broken relative link in SKILL.md: ./$rel" }
+            Write-Host "Link OK: ./$rel"
+          }
+          Write-Host "SKILL.md validation PASSED."
+
+      - name: Parse PowerShell AST and enforce strictly read-only script policy
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $forbidden = @(
+            'Remove-Item','Set-ItemProperty','Remove-ItemProperty','New-ItemProperty',
+            'New-Item','Move-Item','Copy-Item','Rename-Item','Clear-Content','Set-Content','Add-Content','Out-File',
+            'Remove-AppxPackage','Stop-Service','Set-Service','Start-Service','Restart-Service',
+            'Stop-Process','Disable-ScheduledTask','Unregister-ScheduledTask','Clear-RecycleBin',
+            'Start-Process','Invoke-Expression','iex','Invoke-WebRequest','iwr','Invoke-RestMethod','irm',
+            'curl','wget','shutdown','reg','sc','del','erase','rmdir','rd','rm','msiexec','robocopy'
+          )
+          $scripts = Get-ChildItem -Path "skills/windows-pc-optimizer/scripts" -Filter "*.ps1"
+          if ($scripts.Count -eq 0) { throw "No scripts found!" }
+
+          foreach ($s in $scripts) {
+            $tokens = $null; $errs = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseFile($s.FullName, [ref]$tokens, [ref]$errs)
+            if ($errs.Count -gt 0) {
+              throw "PowerShell syntax error in $($s.Name): $($errs | Out-String)"
+            }
+            $cmds = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true) |
+              ForEach-Object { $_.GetCommandName() } | Where-Object { $_ })
+            $hits = @($cmds | Where-Object { $forbidden -contains $_.ToLowerInvariant() -or ($forbidden -contains $_) })
+            if ($hits.Count -gt 0) {
+              throw "SECURITY POLICY VIOLATION in $($s.Name): forbidden command(s): $($hits -join ', ')"
+            }
+            Write-Host "AST + Read-Only PASS: $($s.Name) ($($cmds.Count) command nodes checked)"
+          }
+          Write-Host "All scripts verified syntax-clean and 100% read-only."

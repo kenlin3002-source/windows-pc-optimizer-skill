@@ -1,6 +1,6 @@
 # Root-Cause Hardware & Performance Diagnosis Matrix
 
-Always diagnose **why** a Windows PC feels slow before recommending fixes. Deleting 10 GB of temp files will not fix a machine thrashing on 8 GB of RAM, and disabling visual animations will not fix an HDD bottleneck or an overheating CPU.
+Always diagnose **why** a Windows PC feels slow before recommending fixes. Check **hardware health, thermals, and security** first—deleting temp files will not rescue a failing SSD, an overheating CPU, an active malware infection, or a machine thrashing on 8 GB of soldered RAM.
 
 ---
 
@@ -8,38 +8,46 @@ Always diagnose **why** a Windows PC feels slow before recommending fixes. Delet
 
 | Observed Telemetry (from `audit-hardware-and-perf.ps1`) | Root Bottleneck | Highest-Impact Remedies (In Order) |
 | :--- | :--- | :--- |
-| **Total RAM `<= 8 GB`**, Free RAM `< 2 GB`, `Memory Compression > 300 MB`, or `PageFileUsage` high / `VirtualUsed > PhysicalRAM` | **RAM Exhaustion & SSD Swap Thrashing** *(most common cause on thin-and-light laptops)* | 1. Remove heavy startup auto-launchers (Electron apps like Notion/Discord/Slack, browser pre-launchers, chat apps).<br>2. Remove/disable background RAM hogs (Windows Widgets + WebView2 ~400 MB, Phone Link + CrossDevice ~350 MB, third-party AV nagware).<br>3. Enable browser **Memory Saver** (`chrome://settings/performance` -> High).<br>4. Disable non-essential background services (OEM care centers, remote desktop daemons, unused SQL/Xbox services).<br>5. Check `Win32_PhysicalMemory`: if soldered (`LPDDR4X`/`LPDDR5`, 8x1GB channels), inform the user RAM is **non-upgradeable**, making RAM hygiene permanently critical. |
-| **Boot disk `MediaType = HDD`** | **Mechanical Disk I/O Bottleneck** | No software tweak substitutes for an SSD. Recommend cloning OS to an NVMe/SATA SSD; meanwhile disable Windows Search indexing on bulk folders and minimize startup I/O. |
-| **`C:` Free Space `< 15–20%`** (or `< 20 GB`) | **SSD Write Amplification & Starved Pagefile** | 1. Audit `AppData\Local` & `AppData\Roaming` (Electron `Service Worker\CacheStorage` can silently exceed 4–10 GB!).<br>2. Clear `Temp`, orphaned installer caches (`C:\Autodesk`, `Temp\odis_download_dest`), and Recycle Bin.<br>3. If a secondary partition (`D:`) is nearly empty, relocate bulk media (`Videos`, `Downloads`, large archives) via verified copy to `D:`. |
-| **Dev workspaces inside `OneDrive`** (`node_modules`, `.git`, build caches) | **Continuous Cloud Sync I/O & CPU Thrashing** | Move code repositories out of `OneDrive` to a clean local path (e.g., `D:\Projects\` or `C:\dev\`). |
-| **GPU Driver Date `> 2 years old`** (e.g., factory OEM 2020 driver on Intel Iris Xe) | **Stale Graphics Driver** (janky scrolling, browser hardware-accel glitches, UI stutter) | Update via official vendor standalone driver (Intel / AMD / NVIDIA) and **uncheck bundled telemetry/assistant bloat** (e.g., Intel DSA, Intel CIP, SDKs) during custom install. |
-| **Uptime `> 7 days`** with inflated `svchost` (`> 1.5 GB`) | **Fast Startup Kernel Accumulation** | Windows **Shut down** uses hybrid hibernation (Fast Startup) and does not flush kernel memory. Instruct the user to click **Restart** periodically. |
-| **Plugged-in Power Mode = Balanced / OEM Power Saver** | **Aggressive CPU Frequency Throttling** | On Windows 11 Modern Standby (`S0`) laptops (where `powercfg /list` only shows Balanced/OEM), switch `Settings -> System -> Power & battery -> Power mode (Plugged in)` to **Best performance**. |
+| **Disk `HealthStatus != Healthy`**, SMART `Wear >= 80%`, `ReadErrorsUncorrected > 0`, or SSD `Temperature >= 65°C` | **Failing or Overheating Storage Drive** *(urgent hardware risk!)* | **STOP optimization immediately.** Advise backing up important data right away, checking laptop/case airflow, and planning drive replacement before doing heavy disk writes. |
+| **CPU `CurrentClockSpeed << MaxClockSpeed` under load** (e.g., stuck at `0.4–0.8 GHz`) or high thermal zone reading | **Thermal or Power Throttling** | Advise checking fan dust/intake vents, power adapter wattage, thermal paste age, and power mode—software debloating alone will not fix thermal throttling. |
+| **Defender `RealTimeProtectionEnabled = False`** (with no intentional third-party AV), outdated signatures (`> 7 days`), or unknown high-CPU/RAM unsigned processes | **Possible Malware / Unprotected System** | Run a Microsoft Defender Quick/Full scan (or Offline Scan) and update security intelligence before assuming lag is caused by bloatware. |
+| **Total RAM `<= 8 GB`**, Free RAM `< 2 GB`, high `Memory Compression`, or `VirtualUsed > PhysicalRAM` | **RAM Exhaustion & SSD Swap Thrashing** *(most common cause on thin-and-light laptops)* | 1. Remove heavy startup auto-launchers (Electron apps, browser pre-launchers, chat apps).<br>2. Remove/disable background RAM hogs (Widgets, Phone Link, third-party AV nagware).<br>3. Enable browser **Memory Saver** (`chrome://settings/performance` -> High).<br>4. Set non-essential background services to `Manual`.<br>5. Check `Win32_PhysicalMemory`: if soldered (`LPDDR4X`/`LPDDR5`), inform the user RAM cannot be upgraded, making RAM hygiene permanently critical.<br>*(Note: **Never** disable `Memory Compression`—it reduces SSD swapping and is only a symptom of tight RAM.)* |
+| **Boot disk `MediaType = HDD`** | **Mechanical Disk I/O Bottleneck** | No software tweak substitutes for an SSD. Recommend cloning OS to an NVMe/SATA SSD; meanwhile minimize startup I/O and background indexing. |
+| **`C:` Free Space `< 15–20%`** (or `< 20 GB`) | **SSD Write Amplification & Starved Pagefile** | 1. Audit `AppData\Local` & `AppData\Roaming` (Electron `Service Worker\CacheStorage` can silently exceed 4–10 GB).<br>2. Clear `Temp`, orphaned web-installer caches, and confirmed Recycle Bin contents.<br>3. If a secondary partition (`D:`) is largely unused, relocate bulk media via verified copy. |
+| **Dev workspaces inside `OneDrive` / Cloud Sync** (`node_modules`, `.git`, build caches) | **Continuous Cloud Sync I/O & CPU Thrashing** | Move code repositories out of cloud-synced folders to a clean local path (e.g., `D:\Projects\` or `C:\dev\`). |
+| **GPU Driver outdated *and* user sees UI stutter, browser hardware-accel bugs, or security gaps** | **Stale Graphics Driver** | Update via official vendor standalone driver (Intel / AMD / NVIDIA) and **uncheck bundled telemetry, background assistants, and unneeded SDKs** during custom install. *(If the driver is stable and the system has no graphics/security issues, do not force unnecessary updates.)* |
+| **Uptime `> 7 days`** with inflated `svchost` (`> 1.5 GB`) | **Fast Startup Kernel Accumulation** | Advise a genuine **Restart** (see Section 3 on Fast Startup trade-offs). |
+| **Plugged-in Power Mode = Balanced / OEM Power Saver** | **Conservative CPU Boost Policy** | On Windows 11 Modern Standby (`S0`) laptops (where `powercfg /list` only shows Balanced/OEM), switch `Settings -> System -> Power & battery -> Power mode (Plugged in)` to **Best performance**. |
 
 ---
 
 ## 2. Hidden Electron & AppData Space Hogs to Always Check
 
-Standard Windows "Disk Cleanup" misses these high-impact space consumers:
+Standard Windows Disk Cleanup misses these high-impact space consumers:
 
 1. **Electron `Service Worker\CacheStorage`**:
-   - Example: `AppData\Roaming\Notion\Partitions\notion\Service Worker` can balloon to **4–8 GB** while actual cloud notes take almost nothing.
-   - Safe to clear `Service Worker`, `Cache`, `Code Cache`, `GPUCache` (after closing the app) while preserving `Network` / `Local Storage` so login remains intact.
+   - Desktop Electron apps (e.g., Notion, Discord, Slack, Teams) store cached web bundles under `AppData\Roaming\<App>\Partitions\...\Service Worker` or `Cache`. These can balloon to **4–8+ GB**.
+   - Safe to clear `Service Worker`, `Cache`, `Code Cache`, and `GPUCache` after closing the app while preserving `Network` / `Local Storage` so sign-in stays intact.
 2. **Orphaned Web-Installer Extraction Caches**:
-   - `C:\Autodesk` + `AppData\Local\Temp\odis_download_dest` / `odis_installer_dest` (frequently leaves **3–5 GB** behind even after Autodesk software is uninstalled!).
-   - `C:\AMD`, `C:\NVIDIA`, `C:\Intel` extraction folders (verify they are installer caches before deleting).
-3. **IDE & Dev Caches**:
-   - `AppData\Local\Microsoft\vscode-cpptools` (IntelliSense `.ipch` precompiled headers often reach **1–3 GB**; safely auto-rebuilt when opening C/C++ projects).
-   - `AppData\Local\pip\cache`, `AppData\Local\npm-cache`, `AppData\Local\NuGet`.
+   - Examples: `C:\Autodesk` + `AppData\Local\Temp\odis_download_dest` / `odis_installer_dest` (often leaves **3–5 GB** even after uninstalling), or extracted driver caches under `C:\AMD`, `C:\NVIDIA`, `C:\Intel` (verify they are extraction caches before deleting).
+3. **IDE & Developer Caches**:
+   - `AppData\Local\Microsoft\vscode-cpptools` (IntelliSense `.ipch` files often reach **1–3 GB**; auto-rebuilt on demand).
+   - `AppData\Local\pip\cache`, `AppData\Local\npm-cache`, `AppData\Local\NuGet`, Cargo/Gradle caches.
 4. **Multiple Browser Profiles**:
-   - Users often accumulate 3–6 Chrome/Edge profiles (`Default`, `Profile 1`, `Profile 27`, ...). Clearing only `Cache`, `Code Cache`, `GPUCache`, and `Service Worker\CacheStorage` across all profiles typically reclaims **2–6 GB** with zero impact on bookmarks, passwords, extensions, or logins.
+   - Users often accumulate multiple Chrome/Edge/Brave profiles (`Default`, `Profile 1`, ...). Clearing only `Cache`, `Code Cache`, `GPUCache`, `GrShaderCache`, `DawnCache`, and `Service Worker\CacheStorage` across all profiles reclaims gigabytes with zero impact on bookmarks, passwords, extensions, or sessions.
 
 ---
 
-## 3. File Explorer UX & Navigation Clutter
+## 3. Fast Startup Trade-Offs & File Explorer Clutter
 
-Users who complain their PC feels "messy" often also have cluttered File Explorer navigation panes:
-- Check `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced`:
-  - `NavPaneShowAllFolders = 1` dumps duplicate `Desktop`, `Music`, `Control Panel`, `Recycle Bin`, and user-profile folders into the sidebar. Setting it to `0` (and `NavPaneShowLibraries = 0`) restores a clean Windows 11 sidebar.
-- Check `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer`:
-  - `ShowFrequent = 0` hides stale auto-suggested folders (like moved/deleted OneDrive paths) so Quick Access (`Home`) shows only intentional pinned folders.
+### Fast Startup (Hybrid Shutdown)
+- **How it works**: Clicking **Shut down** in Windows 10/11 hibernates the kernel session (`hiberfil.sys`) so cold boots are faster, whereas clicking **Restart** performs a full kernel reload.
+- **Recommendation**: Do **not** blindly disable Fast Startup on laptops (users generally appreciate faster cold boots). Instead, recommend clicking **Restart** once every 1–2 weeks or after driver/cleanup changes. Only disable Fast Startup (`HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power\HiberbootEnabled = 0`) if the user suffers persistent dual-boot filesystem locks, wake-from-sleep bugs, or stuck driver states.
+
+### File Explorer Sidebar Clutter
+If a user reports a messy File Explorer navigation pane:
+- `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced`:
+  - `NavPaneShowAllFolders = 0` removes duplicate `Desktop`, user-profile, `Control Panel`, and `Recycle Bin` clutter.
+  - `NavPaneShowLibraries = 0` hides legacy `Libraries`.
+- `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer`:
+  - `ShowFrequent = 0` hides stale auto-suggested folders (such as moved/deleted cloud paths) so Quick Access (`Home`) displays only intentional pinned folders.

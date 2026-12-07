@@ -1,6 +1,10 @@
 # Windows PC Optimizer — Agent Skill
 
-An open-standard **Agent Skill** (`SKILL.md`) that teaches AI coding assistants (Antigravity, Claude Code, Cursor, Codex, GitHub Copilot) how to **diagnose hardware bottlenecks first** and **safely optimize Windows 10/11 PCs from the root cause**—without breaking OS components or risking user data.
+[![Validate Skill & Read-Only Scripts](https://github.com/kenlin3002-source/windows-pc-optimizer-skill/actions/workflows/validate.yml/badge.svg)](https://github.com/kenlin3002-source/windows-pc-optimizer-skill/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-agentskills.io-green.svg)](https://agentskills.io)
+
+An open-standard **Agent Skill** (`SKILL.md`) that teaches AI coding assistants (Antigravity, Claude Code, Cursor, Codex, GitHub Copilot) how to **diagnose hardware bottlenecks first** and **safely optimize Windows 11 (and Windows 10) PCs from the root cause**—without breaking OS components or risking user data.
 
 ---
 
@@ -8,22 +12,44 @@ An open-standard **Agent Skill** (`SKILL.md`) that teaches AI coding assistants 
 
 Most "one-click Windows debloat" scripts blindly run static presets that either miss the real cause of lag or break Windows features (like WebView2, Store dependencies, or laptop Fn keys).
 
-**`windows-pc-optimizer`** follows a strict **5-phase engineering workflow**:
+**`windows-pc-optimizer`** supports both **Quick Mode** (for narrow requests like *"clear temp caches"* or *"stop Edge pop-ups"*) and **Full 5-Phase Audit Mode**:
 
-1. **Phase 0 — Safety Checkpoint**: Advises creating a System Restore Point and establishes protected data boundaries before touching anything.
-2. **Phase 1 — Hardware & Bottleneck Diagnosis**: Identifies the *actual* limiting factor (e.g., soldered `<= 8 GB` RAM swap thrashing, SSD fullness / partition imbalance, 5-year-old OEM GPU drivers, or dev repos trapped inside OneDrive).
-3. **Phase 2 — Deep Storage, Adware & Ghost Footprint Audit**: Uncovers root persistence layers that standard cleanup tools miss—OEM `.url` promo links, hidden OEM scheduled tasks, dual Store + Desktop installs, Electron `Service Worker\CacheStorage` bloat (4+ GB), orphaned web-installer caches, and broken Start Menu shortcuts.
-4. **Phase 3 — Mandatory 3-Tier Approval Gate**: Separates findings into **Tier 1 (Safe Junk/Caches)**, **Tier 2 (User-Confirmed Removals & Tweaks)**, and **Tier 3 (Explicitly Protected Personal Data & System Core)** before running any modifying action.
-5. **Phase 4 & 5 — Safe Staged Execution & Quantitative Verification**: Handles user-space tasks directly, generates transparent timeout-guarded Admin PowerShell commands for UAC-protected tasks, enforces SHA-256 verification for cross-drive file moves, and verifies `0` broken shortcuts, exact GB freed, and Windows 11 24H2/25H2 `UserChoiceLatest` compliance.
+1. **Phase 0 — Safety Checkpoint**: Advises enabling System Protection and creating a System Restore Point (noting Windows' 24-hour cooldown), and establishes protected data boundaries.
+2. **Phase 1 — Hardware, SMART Health & Bottleneck Diagnosis**: Checks SSD SMART reliability/temperature, CPU clock throttling, and Windows Defender health *first* so a failing drive, overheating laptop, or malware infection is never misdiagnosed as bloatware—then identifies the true primary bottleneck (e.g., soldered `<= 8 GB` RAM swap pressure vs. full `C:` partition vs. outdated GPU driver).
+3. **Phase 2 — Deep Storage, Adware & Ghost Footprint Audit**: Uncovers root persistence layers that standard tools miss—AV nagware, OEM `.url` promo links, hidden OEM scheduled tasks, dual Store + Desktop installs, Electron `Service Worker\CacheStorage` bloat (4+ GB), orphaned web-installer caches, and broken Start Menu shortcuts.
+4. **Phase 3 — Mandatory 3-Tier Approval Gate**: Separates findings into **Tier 1 (Safe Rebuildable Caches/Temp)**, **Tier 2 (User-Confirmed: Recycle Bin, Unused Apps, Adware, Services, Policies)**, and **Tier 3 (Explicitly Protected Personal Data & System Core)** before touching anything.
+5. **Phase 4 & 5 — Safe Staged Execution & Quantitative Verification**: Runs `reg export` backups before any registry edit (with `reg import` rollback commands), logs actions to `%TEMP%\windows-pc-optimizer-log.txt`, hands off UAC tasks as transparent 60s-timeout-guarded Admin PowerShell blocks, verifies cross-drive moves via SHA-256, and confirms `0` broken shortcuts, exact GB freed, and Windows 11 24H2/25H2 `UserChoiceLatest` compliance.
 
 ---
 
 ## Security & Trust Model
 
-- **100% Read-Only Bundled Scripts**: Every script in `skills/windows-pc-optimizer/scripts/` is **strictly read-only**. There are zero hidden deletion, registry-edit, or service-disabling payloads inside the repository.
-- **Never-Touch System Core**: Explicitly protects `Microsoft Edge WebView2`, Windows Defender, audio/hardware drivers, OEM Fn-key utilities, Microsoft Store / WinGet, Visual C++ / .NET runtimes, language packs, codecs, and the Windows Component Store (`WinSxS`).
+- **CI-Verified 100% Read-Only Scripts**: Every script in `skills/windows-pc-optimizer/scripts/` is automatically checked on every push by [GitHub Actions](./.github/workflows/validate.yml) using PowerShell's AST parser to guarantee **zero** file-deletion, registry-edit, service-modifying, or network-download commands exist in the repository.
+- **Never-Touch System Core**: Explicitly protects `Microsoft Edge WebView2`, Windows Defender, Windows `Memory Compression`, audio/chipset drivers, OEM Fn-key hotkey utilities, Microsoft Store / WinGet, Visual C++ / .NET runtimes, language packs, codecs, and `WinSxS`.
 - **Cloud & Media Protection**: Detects `ReparsePoint` mounts (`CrossDevice` / Phone Link, OneDrive, Dropbox) so sync clients are unlinked before cleanup, and inspects creative/recording app directories for exported user media before proposing removal.
-- **OS Security Compliance**: Uses official Microsoft Enterprise Policy keys (`HKLM:\SOFTWARE\Policies\Microsoft\Edge`), `OpenAs_RunDLL`, and Settings URIs rather than bypassing Windows 11 UCPD or `UserChoice` protections.
+- **OS Security Compliance**: Uses official Microsoft Enterprise Policy keys (`HKLM:\SOFTWARE\Policies\Microsoft\Edge`—with clear notice of the harmless *"Managed by your organization"* label and 1-line rollback), `OpenAs_RunDLL`, and Settings URIs instead of bypassing Windows 11 UCPD protections.
+
+---
+
+## Example Diagnostic Output & Result
+
+```text
+=== 1. SYSTEM & MEMORY SUMMARY ===
+Model            : Thin-and-Light Laptop (11th Gen i5, NVMe SSD)
+OS               : Windows 11 Home (Build 26200)
+Physical RAM     : 7.8 GB total | 1.98 GB free
+Virtual Commit   : 8.15 GB used / 12.55 GB total
+[DIAGNOSTIC FLAG] <= 8 GB RAM detected: memory pressure & swap hygiene is likely primary bottleneck.
+[DIAGNOSTIC FLAG] Committed virtual memory exceeds physical RAM (active pagefile pressure).
+```
+
+| Metric | Before | After Verified Cleanup & Restart |
+| :--- | ---: | ---: |
+| **`C:` Free Space** | 92.9 GB (39.0%) | **153.8 GB (64.6%)** *(+60.9 GB)* |
+| **Free Physical RAM** | 1.98 GB | **2.81 GB** *(Commit below physical RAM)* |
+| **Broken / Promo Shortcuts** | 14+ | **0** |
+| **Background `msedge` Processes** | 5 | **0** *(WebView2 intact)* |
+| **GPU Driver** | 2020-10-28 | **2026-11-24** *(driver-only, zero telemetry)* |
 
 ---
 
@@ -33,19 +59,20 @@ Follows the [Agent Skills open specification](https://agentskills.io) with progr
 
 ```text
 windows-pc-optimizer-skill/
+├── .github/workflows/validate.yml                # CI: SKILL.md schema + AST read-only security check
 ├── README.md
 ├── LICENSE
 ├── .gitignore
 └── skills/
     └── windows-pc-optimizer/
-        ├── SKILL.md                              # Core instructions & YAML frontmatter
+        ├── SKILL.md                              # Core instructions & YAML frontmatter (v1.1.0)
         ├── references/
-        │   ├── safety-guardrails.md              # Never-touch boundaries, ReparsePoint & SHA-256 rules
-        │   ├── root-cause-diagnosis.md           # Hardware bottleneck -> action decision matrix
-        │   └── bloatware-and-adware-catalog.md   # Adware roots, UWP keep-list, Edge policy & MSI timeout guide
+        │   ├── safety-guardrails.md              # Restore Point, reg export/import, Never-Touch & ReparsePoint rules
+        │   ├── root-cause-diagnosis.md           # SMART, thermal, Defender, RAM/Compression & Fast Startup matrix
+        │   └── bloatware-and-adware-catalog.md   # Expandable OEM/adware catalog, Edge policy rollback & MSI timeouts
         └── scripts/
-            ├── audit-hardware-and-perf.ps1       # Read-only Phase 1 hardware/RAM/driver/service audit
-            ├── audit-storage-and-bloat.ps1       # Read-only Phase 2 storage/app/shortcut/task audit
+            ├── audit-hardware-and-perf.ps1       # Read-only Phase 1 hardware, SMART, Defender & perf audit
+            ├── audit-storage-and-bloat.ps1       # Read-only Phase 2 ReparsePoint-safe storage/bloat/shortcut audit
             └── verify-cleanup.ps1                # Read-only Phase 5 quantitative post-change verifier
 ```
 
@@ -57,14 +84,13 @@ windows-pc-optimizer-skill/
 Works with Claude Code, Cursor, Codex, GitHub Copilot, and compatible runtimes:
 
 ```bash
-npx skills add <your-github-username>/windows-pc-optimizer-skill
+npx skills add kenlin3002-source/windows-pc-optimizer-skill
 ```
 
 ### Option 2: Antigravity (Global Install)
-Copy `skills/windows-pc-optimizer/` into your global Antigravity skills folder:
+Clone or copy `skills/windows-pc-optimizer/` into your global Antigravity skills folder:
 
 ```powershell
-# PowerShell
 $dest = "$env:USERPROFILE\.gemini\config\skills\windows-pc-optimizer"
 Copy-Item ".\skills\windows-pc-optimizer" -Destination $dest -Recurse -Force
 ```
@@ -76,11 +102,11 @@ Copy `skills/windows-pc-optimizer/` into `.agents/skills/windows-pc-optimizer/` 
 
 ## Usage Examples
 
-Once installed, simply prompt your AI agent naturally:
+Once installed, prompt your AI agent in any language (the agent will respond in your language):
 
-- *"Check my PC's hardware bottlenecks and storage layout—I want my laptop to run faster safely."*
+- *"Check my PC's hardware bottlenecks, SSD health, and storage layout—I want my laptop to run faster safely."*
 - *"Audit my Windows 11 PC for adware, bloatware, and hidden caches, then give me a tiered cleanup plan."*
-- *"Microsoft Edge keeps popping up and opening my PDFs—lock down its background auto-launch without breaking WebView2."*
+- *"Quick mode: stop Microsoft Edge from popping up and opening my PDFs without breaking WebView2."*
 
 ---
 

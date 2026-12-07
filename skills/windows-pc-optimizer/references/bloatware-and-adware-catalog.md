@@ -1,21 +1,21 @@
-# Bloatware, Adware & Policy Catalog
+# Bloatware, Adware & Policy Catalog (Expandable)
 
-Use this catalog during **Phase 2 (Audit)** and **Phase 4 (Execution)** to eliminate adware, nagware, and background bloat **at the root source** rather than merely closing windows or deleting shortcuts.
+Use this reference during **Phase 2 (Audit)** and **Phase 4 (Execution)** to eliminate adware, nagware, and background bloat **at the root source** rather than merely closing windows or deleting shortcuts. Contributions adding verified OEM patterns (Dell, HP, Lenovo, ASUS, MSI, Acer) are welcome.
 
 ---
 
-## 1. Root-Cause Adware, Nagware & OEM Bloat Patterns
+## 1. Root-Cause Adware, Nagware & OEM Persistence Matrix
 
-Always check all **four persistence layers** for every unwanted app: (1) Installed Apps (Win32 + AppX), (2) Background Services, (3) Scheduled Tasks, and (4) Start Menu `.lnk`/`.url` shortcuts.
+Always inspect all **four persistence layers** for every unwanted app: (1) Installed Apps (Win32 + AppX), (2) Background Services, (3) Scheduled Tasks, and (4) Start Menu `.lnk`/`.url` shortcuts.
 
-| Category | Common Culprits | Root-Cause Fix |
+| Category | Common Examples (Expandable Across Vendors) | Root-Cause Fix |
 | :--- | :--- | :--- |
-| **AV Nagware & Trial Bloat** | `McAfee WebAdvisor`, `McAfee LiveSafe`, `Norton` / `C:\ProgramData\NortonInstaller`, `Avast` leftovers | Run official uninstaller (Admin UAC), confirm service stopped, remove leftover folders in `Program Files` / `ProgramData`. Windows 11 built-in Defender is sufficient for most users. |
-| **OEM Promo Ad Links** | `Agoda.url`, `Booking.com.url`, `Planet9 Link.url`, `ExpressVPN`, `Booking`/`TripAdvisor` shortcuts in `C:\ProgramData\Microsoft\Windows\Start Menu\Programs` | Delete the `.url` files directly from `ProgramData\Start Menu\Programs` (requires Admin). |
-| **OEM Telemetry & Hidden Schedulers** | Acer `ACCSvc` (Care Center), `UEIPSvc`, scheduled tasks `\ACCBackgroundApplication`, `\UEIPInvitation`, `\UbtFrameworkService`, `\CareCenter\BingSvc_...`, `\CareCenter\MicrosoftEdgeAutoLaunch_...` | Stop & disable scheduled tasks first, then uninstall OEM Care Center / UEIP services (keep OEM Fn-key hotkey service like `QASvc`!). |
-| **Dual Installations (Store + Desktop)** | `Dropbox` (`DropboxInc.Dropbox` AppX **AND** `C:\Program Files (x86)\Dropbox` + `Dropbox Update Helper`), `Roblox` (`AppData\Local\Roblox` **AND** `RobloxPCGDK`), `LINE`, `Spotify` | Always check **both** `Get-AppxPackage` and Win32 `Uninstall` registry keys + `Program Files` / `AppData\Local`! Removing only the Store version can leave ~1 GB of Desktop binaries behind. |
-| **Ghost / Orphaned Entries** | Deleted Steam games (`HKLM\...\Uninstall\Steam App ...`), broken Start Menu folders (`Broken=True`), leftover `AppData\Roaming\discord` (~450 MB) after uninstall | Remove broken `.lnk`/`.url` folders, orphaned `Uninstall` registry keys, and empty leftover directories in `AppData`, `Program Files`, and `ProgramData`. |
-| **Unneeded Background Services** | `chromoting` (Chrome Remote Desktop when unused), `DeskIn`, `SQLWriter` (legacy LocalDB), `XboxService`, `GameInputRedistService` | Set to `Manual` (or uninstall if user confirms unused) so they don't consume RAM 24/7. |
+| **AV Nagware & Trial Bloat** | `McAfee WebAdvisor`, `McAfee LiveSafe`, `Norton` / `C:\ProgramData\NortonInstaller`, `Avast` / `AVG` leftovers | Run official uninstaller (Admin UAC), verify service stopped, clean leftover folders in `Program Files` / `ProgramData`. Built-in Windows Defender is sufficient for most daily users. |
+| **OEM Promo Ad Links** | Start Menu `.url` shortcuts under `C:\ProgramData\Microsoft\Windows\Start Menu\Programs` (e.g., `Agoda.url`, `Booking.com.url`, `Planet9 Link.url`, `ExpressVPN`, `Booking`/`TripAdvisor` OEM promo links) | Delete the `.url` files directly from `ProgramData\Start Menu\Programs` (requires Admin). |
+| **OEM Telemetry & Care-Center Schedulers** | **Acer**: `ACCSvc`, `UEIPSvc`, `\ACCBackgroundApplication`, `\CareCenter\*` *(KEEP `QASvc` / Quick Access for Fn keys)*<br>**HP**: `HP Touchpoint Analytics`, `HPJumpStarts`, `HP Support Assistant` telemetry *(KEEP HP Hotkey Support)*<br>**Dell**: `Dell SupportAssist` bloat/remediation tasks *(KEEP Dell audio/chipset drivers)*<br>**Lenovo**: `Lenovo Vantage` telemetry/pop-up tasks *(KEEP Lenovo Fn/Hotkey Integration)*<br>**ASUS**: `Armoury Crate` promo services if unused *(KEEP ASUS System Control Interface for Fn keys)* | Stop & disable OEM telemetry/promo scheduled tasks first, then set non-essential services to `Manual` or uninstall confirmed bloatware—always verify and preserve OEM Fn-key / hardware hotkey services. |
+| **Dual Installations (Store + Desktop)** | `Dropbox` (Store AppX **AND** `Program Files (x86)\Dropbox` + `Dropbox Update Helper`), `Roblox` (`Roblox` **AND** `RobloxPCGDK`), `LINE`, `Spotify`, `iTunes` | Always inspect **both** `Get-AppxPackage` and Win32 `Uninstall` registry keys + `Program Files` / `AppData\Local`. Removing only the Store build often leaves hundreds of MB of Desktop binaries behind. |
+| **Ghost / Orphaned Entries** | Removed Steam games (`HKLM\...\Uninstall\Steam App ...`), broken Start Menu folders (`Broken=True`), leftover `AppData\Roaming\<App>` caches after uninstall | Remove broken `.lnk`/`.url` folders, orphaned `Uninstall` keys, and verified leftover directories. |
+| **Unneeded Background Services** | Remote desktop hosts when unused (`chromoting`, `DeskIn`, `TeamViewer`, `AnyDesk`), legacy `SQLWriter`, `XboxService`, `GameInputRedistService` | Set to `Manual` (reversible) or uninstall if the user confirms they no longer use the software. |
 
 ---
 
@@ -32,16 +32,23 @@ Aligned with **Win11Debloat** and **WinUtil** safety boundaries—always let the
 ### Recommended Keep-List (Protect Unless Explicitly Requested)
 - `Microsoft.WindowsStore`, `Microsoft.StorePurchaseApp`, `Microsoft.DesktopAppInstaller`
 - `Microsoft.SecHealthUI`, `Microsoft.WindowsTerminal`, `Microsoft.WindowsCalculator`, `Microsoft.WindowsNotepad`, `Microsoft.ScreenSketch`, `Microsoft.Paint`, `Microsoft.Windows.Photos`, `Microsoft.WindowsCamera`, `Microsoft.ZuneMusic` (zero background RAM when closed; plays local `.mp4`/`.mp3`)
-- All `LanguageExperiencePack*`, video/image codec extensions (`AV1`, `AVC`, `HEIF`, `MPEG2`, `RawImage`, `VP9`, `WebMedia`, `Webp`), and hardware control panels (Realtek, DTS, Intel Graphics/Thunderbolt/Optane, OEM Quick Access)
+- All `LanguageExperiencePack*`, video/image codec extensions (`AV1`, `AVC`, `HEIF`, `MPEG2`, `RawImage`, `VP9`, `WebMedia`, `Webp`), and hardware control panels (Realtek, DTS, Dolby, Intel/AMD/NVIDIA graphics & Thunderbolt utilities, OEM Fn-key apps)
 
 ---
 
 ## 3. Clean Microsoft Edge Lockdown (Without Breaking WebView2)
 
-Forcibly ripping out Edge binaries often breaks Windows Update or gets silently reversed by cumulative updates. Instead, stop Edge from **ever** running in the background or popping up uninvited using official Microsoft Enterprise Policy keys (Administrator PowerShell):
+Forcibly ripping out Edge binaries frequently breaks Windows Update or gets silently reversed by cumulative updates. Instead, stop Edge from running in the background or nagging the user using official Microsoft Enterprise Policy keys (Administrator PowerShell):
 
 ```powershell
-# 1. Disable Edge auto-launch scheduled tasks (including OEM-registered ones)
+# 0. Back up existing Edge policy key if present
+$bakDir = "$env:TEMP\windows-pc-optimizer-backups"
+New-Item -ItemType Directory -Path $bakDir -Force | Out-Null
+if (Test-Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge") {
+  reg export "HKLM\SOFTWARE\Policies\Microsoft\Edge" "$bakDir\hklm-edge-policy-backup.reg" /y
+}
+
+# 1. Disable Edge auto-launch scheduled tasks (including OEM-registered tasks)
 Get-ScheduledTask -TaskName "*EdgeAutoLaunch*" -ErrorAction SilentlyContinue | Disable-ScheduledTask
 
 # 2. Apply official Microsoft Edge policies to block background boost & first-run nags
@@ -51,18 +58,23 @@ Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Name "Backgroun
 Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Name "HideFirstRunExperience" -Value 1 -Type DWord
 ```
 
-Combine with switching `.pdf` and `https` defaults to the user's preferred browser via `OpenAs_RunDLL` / Windows Settings, and removing `Microsoft.BingSearch` so Start Menu searches stop launching Edge.
+> **Expected Visual Side-Effect ("Managed by your organization")**:
+> After setting any key under `HKLM:\SOFTWARE\Policies\Microsoft\Edge` on Windows Home/Pro, Edge's Settings menu will display **"Managed by your organization"** (「由貴組織管理」). **Always inform the user beforehand** that this is completely normal, harmless, and simply reflects these 3 local policy keys (not malware or corporate enrollment).
+
+**1-Line Rollback (Removes the policy & "Managed by your organization" banner)**:
+```powershell
+Remove-Item "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Recurse -Force -ErrorAction SilentlyContinue
+```
 
 ---
 
 ## 4. Timeout-Guarded MSI Uninstallation Pattern
 
-Some legacy OEM MSI packages (e.g., Acer `Care Center Service` and `UEIP Service`) hang indefinitely in silent `/qn` mode unless given vendor-specific launch properties (such as `ACER=1 REMOVEUSEC=1 BOOTSTRATOR=1`).
+Some legacy OEM MSI packages (e.g., Acer Care Center / UEIP MSIs requiring `ACER=1 REMOVEUSEC=1 BOOTSTRATOR=1`) hang indefinitely in silent `/qn` mode if invoked without vendor launch properties.
 
-Always wrap batch MSI uninstalls in an Admin PowerShell snippet with a **60-second per-package timeout** so a single stubborn installer can never stall the entire cleanup:
+Always inspect the exact `UninstallString` from the registry first, include required vendor properties, and wrap batch MSI uninstalls in a **60-second per-package timeout** so a single stubborn installer never stalls the session:
 
 ```powershell
-# Always inspect exact UninstallString from HKLM/WOW6432Node first!
 $msiList = @(
   @{ Name="Example App"; Args="/X{GUID-HERE} /qn /norestart" }
 )

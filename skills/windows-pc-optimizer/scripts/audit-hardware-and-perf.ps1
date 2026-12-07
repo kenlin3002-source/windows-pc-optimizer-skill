@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Read-only Windows hardware, memory, disk, driver, startup, and service diagnostic audit.
+    Read-only Windows hardware, SMART health, thermal/clock, Defender security,
+    memory, disk, driver, startup, and service diagnostic audit.
 .DESCRIPTION
     Strictly read-only script for Phase 1 of the windows-pc-optimizer Agent Skill.
     Makes ZERO changes to files, registry keys, services, or processes.
@@ -11,13 +12,13 @@ param()
 $ErrorActionPreference = 'SilentlyContinue'
 
 Write-Output "============================================================"
-Write-Output "  WINDOWS PC OPTIMIZER - PHASE 1: HARDWARE & PERF AUDIT"
+Write-Output "  WINDOWS PC OPTIMIZER - PHASE 1: HARDWARE & HEALTH AUDIT"
 Write-Output "  Mode: STRICTLY READ-ONLY"
 Write-Output "============================================================"
 
 $os   = Get-CimInstance Win32_OperatingSystem
 $cs   = Get-CimInstance Win32_ComputerSystem
-$cpu  = Get-CimInstance Win32_Processor
+$cpu  = @(Get-CimInstance Win32_Processor)
 $ram  = @(Get-CimInstance Win32_PhysicalMemory)
 $gpu  = @(Get-CimInstance Win32_VideoController)
 $vols = @(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3")
@@ -40,14 +41,19 @@ if ($totalRamGB -le 8.5) {
     Write-Output "[DIAGNOSTIC FLAG] <= 8 GB RAM detected: memory pressure & swap hygiene is likely primary bottleneck."
 }
 if ($usedVirt -gt $totalRamGB) {
-    Write-Output "[DIAGNOSTIC FLAG] Committed virtual memory exceeds physical RAM (active pagefile pressure)."
+    Write-Output "[DIAGNOSTIC FLAG] Committed virtual memory exceeds physical RAM (active pagefile pressure; do NOT disable Memory Compression)."
 }
 if ($uptimeDays -ge 7) {
-    Write-Output "[DIAGNOSTIC FLAG] Uptime >= 7 days: recommend a true Windows Restart (not Fast Startup Shutdown)."
+    Write-Output "[DIAGNOSTIC FLAG] Uptime >= 7 days: recommend a true Windows Restart (Fast Startup Shutdown preserves kernel state)."
 }
 
-Write-Output "`n=== 2. CPU ==="
-$cpu | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, LoadPercentage | Format-Table -AutoSize
+Write-Output "`n=== 2. CPU & CLOCK THROTTLING CHECK ==="
+$cpu | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors, CurrentClockSpeed, MaxClockSpeed, LoadPercentage | Format-Table -AutoSize
+foreach ($c in $cpu) {
+    if ($c.MaxClockSpeed -gt 0 -and $c.CurrentClockSpeed -gt 0 -and ($c.CurrentClockSpeed / $c.MaxClockSpeed) -lt 0.35 -and $c.LoadPercentage -ge 40) {
+        Write-Output ("[DIAGNOSTIC FLAG] Possible thermal/power throttling: CurrentClockSpeed ({0} MHz) << MaxClockSpeed ({1} MHz) under {2}% load." -f $c.CurrentClockSpeed, $c.MaxClockSpeed, $c.LoadPercentage)
+    }
+}
 
 Write-Output "=== 3. RAM MODULES (CHECK SOLDERED / UPGRADEABILITY) ==="
 $ram | Select-Object DeviceLocator, Manufacturer, PartNumber,
@@ -60,24 +66,71 @@ $gpu | Select-Object Name, DriverVersion,
     @{N='AgeYears';E={ if ($_.DriverDate) { [math]::Round(((Get-Date) - $_.DriverDate).TotalDays / 365.25, 1) } else { $null } }},
     PNPDeviceID | Format-Table -AutoSize
 
-Write-Output "=== 5. PHYSICAL DISKS & HEALTH ==="
-Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, HealthStatus,
+Write-Output "=== 5. PHYSICAL DISKS, SMART HEALTH & RELIABILITY COUNTERS ==="
+$pDisks = @(Get-PhysicalDisk)
+$pDisks | Select-Object FriendlyName, MediaType, BusType, HealthStatus,
     @{N='Size_GB';E={[math]::Round($_.Size / 1GB, 1)}} | Format-Table -AutoSize
 
-Write-Output "=== 6. VOLUMES & PARTITION BALANCE ==="
+$smartRows = @()
+foreach ($d in $pDisks) {
+    $rel = $d | Get-StorageReliabilityCounter
+    if ($rel) {
+        $smartRows += [PSCustomObject]@{
+            Disk            = $d.FriendlyName
+            Temp_C          = $rel.Temperature
+            Wear_Pct        = $rel.Wear
+            ReadErrUncorr   = $rel.ReadErrorsUncorrected
+            WriteErrUncorr  = $rel.WriteErrorsUncorrected
+            PowerOnHours    = $rel.PowerOnHours
+        }
+        if ($rel.Wear -ge 80 -or $rel.ReadErrorsUncorrected -gt 0 -or $rel.WriteErrorsUncorrected -gt 0) {
+            Write-Output ("[CRITICAL HARDWARE FLAG] Disk '{0}' reports high wear ({1}%) or uncorrected errors! Back up data before optimizing." -f $d.FriendlyName, $rel.Wear)
+        }
+        if ($rel.Temperature -ge 65) {
+            Write-Output ("[DIAGNOSTIC FLAG] Disk '{0}' temperature is elevated ({1} C). Check ventilation." -f $d.FriendlyName, $rel.Temperature)
+        }
+    }
+}
+if ($smartRows.Count -gt 0) {
+    $smartRows | Format-Table -AutoSize
+} else {
+    Write-Output "(SMART reliability counters unavailable under current privileges or RAID controller; run in elevated PowerShell if hardware health issues are suspected.)"
+}
+
+Write-Output "`n=== 6. WINDOWS DEFENDER / SECURITY HEALTH ==="
+$mp = Get-MpComputerStatus
+if ($mp) {
+    [PSCustomObject]@{
+        AntivirusEnabled          = $mp.AntivirusEnabled
+        RealTimeProtectionEnabled = $mp.RealTimeProtectionEnabled
+        SignatureAge_Days         = $mp.AntivirusSignatureAge
+        QuickScanAge_Days         = $mp.QuickScanAge
+        FullScanAge_Days          = $mp.FullScanAge
+    } | Format-Table -AutoSize
+    if (-not $mp.RealTimeProtectionEnabled) {
+        Write-Output "[SECURITY FLAG] Windows Defender Real-Time Protection is OFF (verify whether an intentional third-party AV is active)."
+    }
+    if ($mp.AntivirusSignatureAge -gt 7) {
+        Write-Output ("[SECURITY FLAG] Antivirus signatures are {0} days old; update and scan before attributing lag solely to bloatware." -f $mp.AntivirusSignatureAge)
+    }
+} else {
+    Write-Output "(Get-MpComputerStatus unavailable; check Windows Security manually if malware is suspected.)"
+}
+
+Write-Output "=== 7. VOLUMES & PARTITION BALANCE ==="
 $vols | Select-Object DeviceID, VolumeName, FileSystem,
     @{N='Size_GB';E={[math]::Round($_.Size / 1GB, 1)}},
     @{N='Free_GB';E={[math]::Round($_.FreeSpace / 1GB, 1)}},
     @{N='FreePct';E={[math]::Round(($_.FreeSpace / $_.Size) * 100, 1)}} | Format-Table -AutoSize
 
-Write-Output "=== 7. PAGEFILE USAGE ==="
+Write-Output "=== 8. PAGEFILE USAGE ==="
 $pf | Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage | Format-Table -AutoSize
 
-Write-Output "=== 8. ACTIVE POWER SCHEME ==="
+Write-Output "=== 9. ACTIVE POWER SCHEME ==="
 powercfg /getactivescheme
 powercfg /list
 
-Write-Output "`n=== 9. TOP 15 PROCESSES BY RAM (MB) ==="
+Write-Output "`n=== 10. TOP 15 PROCESSES BY RAM (MB) ==="
 Get-Process | Group-Object ProcessName | ForEach-Object {
     [PSCustomObject]@{
         Name   = $_.Name
@@ -86,7 +139,7 @@ Get-Process | Group-Object ProcessName | ForEach-Object {
     }
 } | Sort-Object RAM_MB -Descending | Select-Object -First 15 | Format-Table -AutoSize
 
-Write-Output "=== 10. STARTUP ENTRIES (HKCU & HKLM RUN) ==="
+Write-Output "=== 11. STARTUP ENTRIES (HKCU & HKLM RUN) ==="
 Write-Output "-- HKCU Run --"
 $hkcuRun = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if ($hkcuRun) {
@@ -100,7 +153,7 @@ if ($hklmRun) {
         Select-Object Name, Value | Format-Table -AutoSize -Wrap
 }
 
-Write-Output "=== 11. RUNNING NON-SYSTEM32 SERVICES ==="
+Write-Output "=== 12. RUNNING NON-SYSTEM32 SERVICES ==="
 Get-CimInstance Win32_Service -Filter "State='Running'" |
     Where-Object {
         $_.PathName -and
