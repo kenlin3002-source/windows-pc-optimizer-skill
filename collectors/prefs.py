@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 ALLOWED_LANGS = ("zh-Hant", "en")
-DEFAULT_PREFS = {"lang": "zh-Hant"}
+DEFAULT_PREFS = {"lang": "en"}
 
 
 class PrefsStore:

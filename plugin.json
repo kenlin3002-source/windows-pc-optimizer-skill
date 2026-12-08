@@ -1,12 +1,12 @@
 {
   "name": "pc-dashboard",
-  "displayName": "電腦儀表板",
+  "displayName": "PC Health Dashboard",
   "version": "1.0.0",
-  "description": "Windows 11 專用 100% 唯讀電腦健康與軟硬體儀表板（支援繁體中文／English 即時切換）：涵蓋硬體健康與 SMART 防誤報、即時耗資源程序、ReparsePoint 安全儲存與快取分析、已安裝軟體與背景常駐檢查，並可在右側 aux_pane 一鍵將診斷摘要交給 windows-pc-optimizer 安全處理。",
+  "description": "100% read-only Windows 11 PC Health & Hardware/Software Dashboard (supports instant English / Traditional Chinese switching): covers hardware health & SMART anti-false-positive checks, live top resource-consuming processes, ReparsePoint-safe storage & cache analysis, installed apps & background persistence audit, and one-click diagnostic handoff to windows-pc-optimizer.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "開啟電腦儀表板檢查目前硬體健康、記憶體壓力與 SSD SMART 狀態",
-    "檢查目前最吃記憶體與 CPU 的程序，以及開機啟動項和背景服務",
-    "分析 C/D 槽儲存與 AppData 快取佔用，並交給 windows-pc-optimizer 評估安全優化方案"
+    "Open PC Health Dashboard to check hardware health, memory pressure, and SSD SMART status",
+    "Inspect top memory and CPU processes, startup items, and background services",
+    "Analyze C/D drive storage and AppData cache usage, and hand off to windows-pc-optimizer for safe optimization"
   ]
 }

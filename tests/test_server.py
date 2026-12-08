@@ -25,7 +25,7 @@ class TestProtocolAndManifest(unittest.TestCase):
     def test_plugin_manifest_fields(self) -> None:
         manifest = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "pc-dashboard")
-        self.assertEqual(manifest["displayName"], "電腦儀表板")
+        self.assertEqual(manifest["displayName"], "PC Health Dashboard")
         self.assertTrue((REPO_ROOT / manifest["logo"]).is_file())
         self.assertEqual(len(manifest["suggestedPrompts"]), 3)
 
@@ -179,7 +179,7 @@ class TestSafetyAndInvariants(unittest.TestCase):
     def test_prefs_store_persistence_and_validation(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             store = prefs_mod.PrefsStore(Path(td), Path(td))
-            self.assertEqual(store.load(), {"lang": "zh-Hant"})
+            self.assertEqual(store.load(), {"lang": "en"})
             store.save("en")
             self.assertEqual(store.load(), {"lang": "en"})
             store.save("zh-Hant")

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -639,8 +639,8 @@
 
       <div class="header-actions">
         <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" data-lang="zh-Hant">繁中</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh-Hant">繁中</button>
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
         </div>
         <button type="button" class="btn btn-primary hidden" id="headerAiBtn"></button>
         <button type="button" class="btn hidden" id="headerCopyBtn"></button>
@@ -1065,7 +1065,7 @@
     };
 
     const state = {
-      lang: 'zh-Hant',
+      lang: 'en',
       activeTab: 'hardware',
       capabilities: { message: false, updateModelContext: false },
       receivedInitialResult: false,
@@ -1091,7 +1091,7 @@
     const $ = (id) => document.getElementById(id);
 
     function t(key) {
-      const pack = I18N[state.lang] || I18N['zh-Hant'];
+      const pack = I18N[state.lang] || I18N['en'];
       return pack[key] !== undefined ? pack[key] : key;
     }
 
