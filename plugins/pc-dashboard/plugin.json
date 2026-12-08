@@ -1,0 +1,12 @@
+{
+  "name": "pc-dashboard",
+  "displayName": "PC Health Dashboard",
+  "version": "1.0.0",
+  "description": "100% read-only Windows 11 PC Health & Hardware/Software Dashboard (supports instant English / Traditional Chinese switching): covers hardware health & SMART anti-false-positive checks, live top resource-consuming processes, ReparsePoint-safe storage & cache analysis, installed apps & background persistence audit, and one-click diagnostic handoff to windows-pc-optimizer.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open PC Health Dashboard to check hardware health, memory pressure, and SSD SMART status",
+    "Inspect top memory and CPU processes, startup items, and background services",
+    "Analyze C/D drive storage and AppData cache usage, and hand off to windows-pc-optimizer for safe optimization"
+  ]
+}
